@@ -3,236 +3,566 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#121316">
+<meta name="theme-color" content="#101216">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Salud Mateo">
-<title>Control de Salud</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121316'/%3E%3Cpath d='M26 14h12v12h12v12H38v12H26V38H14V26h12z' fill='%23C85A38'/%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-title" content="Agenda">
+<title>Agenda Personal y Salud</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101216'/%3E%3Cpath d='M26 14h12v12h12v12H38v12H26V38H14V26h12z' fill='%23C85A38'/%3E%3C/svg%3E">
 <style>
   @page { size: A4 portrait; margin: 0; }
   :root {
-    --bg: #101216; --card: #191c24; --input: #0b0d11; --ink: #F4EFE6;
-    --muted: #9BA1AE; --line: #2a2f3d; --acc: #C85A38; --ok: #22C55E; --warn: #F59E0B;
+    --bg: #0f1115; --card: #181b22; --input: #0b0d11; --ink: #F4EFE6;
+    --muted: #9BA1AE; --line: #292e3c; --acc: #C85A38; --ok: #22C55E;
+    --warn: #F59E0B; --err: #EF4444; --info: #60A5FA;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     background: var(--bg); color: var(--ink);
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    line-height: 1.45; padding-bottom: 76px;
+    line-height: 1.42; padding-bottom: 72px;
   }
-  .app-wrap { max-width: 680px; margin: 0 auto; padding: 12px 12px 24px 12px; }
+  .wrap { max-width: 700px; margin: 0 auto; padding: 10px 11px 22px 11px; }
 
   .hdr {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    padding: 10px 4px 12px 4px; border-bottom: 1px solid var(--line); margin-bottom: 12px;
+    padding: 8px 2px 10px 2px; border-bottom: 1px solid var(--line); margin-bottom: 11px;
   }
-  .hdr h1 { font-size: 19px; font-weight: 800; color: var(--ink); }
-  .sync-pill {
-    font-size: 10.5px; font-family: monospace; padding: 4px 8px; border-radius: 99px;
+  .hdr h1 { font-size: 18px; font-weight: 800; }
+  .pill {
+    font-size: 10px; font-family: monospace; padding: 4px 8px; border-radius: 99px;
     border: 1px solid var(--line); color: var(--muted); background: var(--card); white-space: nowrap;
   }
-  .sync-pill.ok { color: var(--ok); border-color: rgba(34,197,94,0.4); }
-  .sync-pill.err { color: var(--warn); border-color: rgba(245,158,11,0.4); }
+  .pill.ok { color: var(--ok); border-color: rgba(34,197,94,.4); }
+  .pill.err { color: var(--warn); border-color: rgba(245,158,11,.4); }
 
   .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 14px; margin-bottom: 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 11px;
+    padding: 13px; margin-bottom: 10px;
   }
   .card h2 {
-    font-size: 11px; text-transform: uppercase; letter-spacing: .1em;
-    color: var(--acc); font-family: monospace; margin-bottom: 10px;
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: .09em;
+    color: var(--acc); font-family: monospace; margin-bottom: 9px;
+  }
+  .sub-nav {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .sub-nav::-webkit-scrollbar { display: none; }
+  .chip {
+    padding: 7px 11px; border-radius: 99px; border: 1px solid var(--line);
+    background: var(--card); color: var(--muted); font-size: 11.5px; font-weight: 700;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .chip.active { background: var(--acc); border-color: var(--acc); color: #fff; }
+
+  .alert-banner {
+    background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.4);
+    color: #fde68a; border-radius: 9px; padding: 8px 11px; font-size: 11.5px; margin-bottom: 10px;
   }
 
   .date-bar {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 10px 12px; margin-bottom: 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 11px;
+    padding: 8px 10px; margin-bottom: 10px;
   }
-  .date-bar strong { font-size: 15px; text-align: center; flex: 1; }
+  .date-bar strong { font-size: 14.5px; text-align: center; flex: 1; }
 
   button {
-    border: 1px solid var(--line); border-radius: 9px; padding: 10px 13px;
+    border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px;
     background: #232836; color: var(--ink); font-family: inherit;
-    font-size: 13px; font-weight: 700; cursor: pointer;
+    font-size: 12.5px; font-weight: 700; cursor: pointer;
   }
-  button:active { transform: scale(0.98); }
+  button:active { transform: scale(.98); }
   .btn-prim { background: var(--acc); border-color: var(--acc); color: #fff; }
   .btn-ok { background: #15803d; border-color: #15803d; color: #fff; }
-  .btn-sm { padding: 7px 10px; font-size: 11.5px; }
-  .btn-block { width: 100%; }
+  .btn-sm { padding: 6px 9px; font-size: 11px; }
+  .btn-blk { width: 100%; }
+  .btn-danger { color: #fca5a5; }
 
-  label.lbl { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; margin-bottom: 9px; }
+  label.lbl { display: block; font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
   input, select, textarea {
-    width: 100%; margin-top: 4px; background: var(--input); color: var(--ink);
-    border: 1px solid var(--line); border-radius: 8px; padding: 10px 11px;
-    font-size: 14px; font-family: inherit;
+    width: 100%; margin-top: 3px; background: var(--input); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 7px; padding: 9px 10px;
+    font-size: 13.5px; font-family: inherit;
   }
-  textarea { min-height: 62px; resize: vertical; }
+  textarea { min-height: 58px; resize: vertical; }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--acc); }
-
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 
-  /* Tarjeta de toma del día */
-  .dose-item {
-    display: flex; align-items: center; gap: 12px;
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 12px 13px; margin-bottom: 8px; cursor: pointer;
+  /* Tomas Hoy */
+  .dose {
+    display: flex; align-items: center; gap: 11px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 11px; padding: 11px 12px;
+    margin-bottom: 8px; cursor: pointer;
   }
-  .dose-item.done { border-color: rgba(34,197,94,0.45); opacity: 0.72; }
-  .dose-time {
-    font-family: monospace; font-size: 16px; font-weight: 800; color: var(--acc);
-    min-width: 56px; text-align: center; background: var(--input);
-    padding: 8px 6px; border-radius: 8px; border: 1px solid var(--line);
+  .dose.done { border-color: rgba(34,197,94,.45); opacity: .72; }
+  .dose-t {
+    font-family: monospace; font-size: 15px; font-weight: 800; color: var(--acc);
+    min-width: 54px; text-align: center; background: var(--input);
+    padding: 7px 5px; border-radius: 7px; border: 1px solid var(--line);
   }
-  .dose-item.done .dose-time { color: var(--ok); }
-  .dose-info { flex: 1; min-width: 0; }
-  .dose-info strong { display: block; font-size: 14.5px; }
-  .dose-info small { display: block; font-size: 12px; color: var(--muted); }
-  .dose-chk {
-    width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line);
-    display: flex; align-items: center; justify-content: center; font-size: 17px;
+  .dose.done .dose-t { color: var(--ok); }
+  .dose-i { flex: 1; min-width: 0; }
+  .dose-i strong { display: block; font-size: 14px; }
+  .dose-i small { display: block; font-size: 11.5px; color: var(--muted); }
+  .dose-c {
+    width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--line);
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
     flex-shrink: 0; color: transparent; background: var(--input);
   }
-  .dose-item.done .dose-chk {
-    background: var(--ok); border-color: var(--ok); color: #052e16; font-weight: 900;
-  }
+  .dose.done .dose-c { background: var(--ok); border-color: var(--ok); color: #052e16; font-weight: 900; }
 
-  .list-row {
-    border: 1px solid var(--line); background: var(--input); border-radius: 9px;
-    padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between;
+  /* Lista genérica */
+  .item {
+    border: 1px solid var(--line); background: var(--input); border-radius: 8px;
+    padding: 9px 11px; margin-bottom: 7px; display: flex; justify-content: space-between;
     align-items: flex-start; gap: 8px;
   }
-  .list-row strong { font-size: 13.5px; display: block; }
-  .list-row small { font-size: 12px; color: var(--muted); display: block; }
+  .item strong { font-size: 13px; display: block; }
+  .item small { font-size: 11.5px; color: var(--muted); display: block; }
+  .item a { color: var(--info); text-decoration: underline; font-size: 11.5px; word-break: break-all; }
+  .badge {
+    display: inline-block; font-size: 10px; font-family: monospace; padding: 2px 6px;
+    border-radius: 4px; margin-top: 3px; font-weight: 700;
+  }
+  .b-ok { background: rgba(34,197,94,.16); color: #86efac; }
+  .b-warn { background: rgba(245,158,11,.16); color: #fcd34d; }
+  .b-err { background: rgba(239,68,68,.18); color: #fca5a5; }
+  .b-info { background: rgba(96,165,250,.16); color: #93c5fd; }
+
+  /* Mini Calendario */
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal-dow { font-size: 10px; color: var(--muted); font-family: monospace; padding: 4px 0; }
+  .cal-day {
+    background: var(--input); border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px 2px 5px 2px; min-height: 44px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  }
+  .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+  .cal-day.today { border-color: var(--acc); }
+  .cal-day.sel { background: rgba(200,90,56,.22); border-color: var(--acc); }
+  .dots { display: flex; gap: 3px; justify-content: center; height: 6px; align-items: center; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; }
+  .d-f { background: var(--err); }
+  .d-m { background: var(--ok); }
+  .d-n { background: var(--info); }
+
+  /* Calculadora */
+  .calc-res {
+    background: var(--input); border: 1px solid var(--acc); border-radius: 10px;
+    padding: 12px; margin-top: 8px;
+  }
+  .calc-big { font-size: 20px; font-weight: 800; color: var(--acc); font-family: monospace; margin: 3px 0; }
+  .calc-warn { font-size: 11.5px; color: #fcd34d; margin-top: 6px; line-height: 1.4; }
+  .calc-note { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+  .chk-line { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin-bottom: 6px; cursor: pointer; }
+  .chk-line input { width: 17px; height: 17px; margin: 0; accent-color: var(--acc); flex-shrink: 0; }
 
   .tab { display: none; }
   .tab.active { display: block; }
+  .subtab { display: none; }
+  .subtab.active { display: block; }
 
-  /* Navegación inferior tipo app nativa */
   .bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-    background: #0d0f13; border-top: 1px solid var(--line);
-    display: grid; grid-template-columns: repeat(4, 1fr); height: 62px;
+    background: #0b0d11; border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: repeat(5, 1fr); height: 60px;
   }
   .nav-btn {
     border: none; border-radius: 0; background: transparent; color: var(--muted);
-    font-size: 11px; font-weight: 700; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 2px; padding: 4px;
+    font-size: 10px; font-weight: 700; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2px; padding: 3px;
   }
-  .nav-btn span.ico { font-size: 18px; line-height: 1; }
+  .nav-btn .ico { font-size: 17px; line-height: 1; }
   .nav-btn.active { color: var(--acc); }
 
-  /* Área de impresión A4 B&W económica */
+  /* Impresión A4 B&N económica con margen izquierdo p/ anillar */
   #printArea { display: none; }
-
   @media print {
     body { background: #fff; color: #111; padding: 0; }
-    .app-wrap, .bottom-nav { display: none !important; }
+    .wrap, .bottom-nav { display: none !important; }
     #printArea {
       display: block !important; width: 210mm; min-height: 297mm;
-      padding: 12mm 12mm 12mm 18mm; background: #fff; color: #111;
-      font-family: Arial, sans-serif; font-size: 9pt;
+      padding: 11mm 11mm 11mm 18mm; background: #fff; color: #111;
+      font-family: Arial, sans-serif; font-size: 8.5pt; line-height: 1.35;
     }
-    #printArea h1 { font-size: 18pt; border-bottom: 2px solid #000; padding-bottom: 2mm; margin-bottom: 4mm; }
-    #printArea h2 { font-size: 11pt; margin: 5mm 0 2mm 0; border-bottom: 1px solid #000; padding-bottom: 1mm; text-transform: uppercase; }
-    #printArea table { width: 100%; border-collapse: collapse; margin-bottom: 4mm; }
-    #printArea th, #printArea td { border: 1px solid #222; padding: 1.8mm 2mm; text-align: left; font-size: 8.2pt; }
-    #printArea th { background: #eee; font-size: 7.4pt; text-transform: uppercase; }
+    #printArea h1 { font-size: 17pt; border-bottom: 2px solid #000; padding-bottom: 2mm; margin: 0 0 3.5mm 0; }
+    #printArea h2 { font-size: 9.5pt; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1.2px solid #000; padding-bottom: 1mm; margin: 4.5mm 0 2mm 0; }
+    #printArea table { width: 100%; border-collapse: collapse; margin-bottom: 3mm; }
+    #printArea th, #printArea td { border: 1px solid #222; padding: 1.7mm 1.8mm; font-size: 7.8pt; vertical-align: middle; text-align: left; }
+    #printArea th { background: #EAEAEA; font-size: 6.9pt; text-transform: uppercase; }
+    #printArea .p-chk { text-align: center; font-size: 13pt; }
+    #printArea .p-box { border: 1px solid #222; padding: 2.5mm 3mm; margin-bottom: 3mm; font-size: 8pt; background: #F7F7F7; }
+    #printArea .p-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 4mm; margin-bottom: 3mm; }
   }
 </style>
 </head>
 <body>
 
-<div class="app-wrap">
+<div class="wrap">
   <header class="hdr">
-    <h1 id="appTitle">Control de Salud</h1>
-    <span class="sync-pill" id="syncPill">Solo local</span>
+    <h1 id="appTitle">Agenda</h1>
+    <span class="pill" id="syncPill">Solo local</span>
   </header>
 
-  <!-- TAB 1: HOY -->
+  <div id="homeAlerts"></div>
+
+  <!-- ============================================================
+       1. TAB HOY
+       ============================================================ -->
   <section class="tab active" id="tab-hoy">
     <div class="date-bar">
       <button class="btn-sm" onclick="moverDia(-1)">←</button>
       <strong id="lblFechaVista">Hoy</strong>
       <button class="btn-sm" onclick="moverDia(1)">→</button>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:0 2px;">
-      <span id="lblProgreso" style="font-size:12px;color:var(--muted);font-family:monospace;">0 / 0 tomas</span>
-      <button class="btn-sm" onclick="irAHoy()">Ir a hoy</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+      <span id="lblProgreso" style="font-size:11.5px;color:var(--muted);font-family:monospace;">0 / 0 tomas</span>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-sm" onclick="irAHoy()">Hoy</button>
+        <button class="btn-sm btn-prim" onclick="irARegistroFiebre()">+ Fiebre</button>
+      </div>
     </div>
     <div id="listaHoy"></div>
   </section>
 
-  <!-- TAB 2: RECETAS -->
-  <section class="tab" id="tab-recetas">
+  <!-- ============================================================
+       2. TAB CALENDARIO + REGISTRO FIEBRE
+       ============================================================ -->
+  <section class="tab" id="tab-cal">
     <div class="card">
-      <h2>Agregar medicamento / receta</h2>
-      <div class="row2">
-        <label class="lbl">Nombre<input type="text" id="mNombre" placeholder="Ej: Ibuprofeno 4%"></label>
-        <label class="lbl">Dosis<input type="text" id="mDosis" placeholder="Ej: 8 ml"></label>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <button class="btn-sm" onclick="moverMes(-1)">←</button>
+        <strong id="lblMesCal" style="font-size:14.5px;text-transform:capitalize;"></strong>
+        <button class="btn-sm" onclick="moverMes(1)">→</button>
       </div>
-      <div class="row2">
-        <label class="lbl">Cada cuántas horas
-          <select id="mCada">
-            <option value="6">Cada 6 hs</option>
-            <option value="8" selected>Cada 8 hs</option>
-            <option value="12">Cada 12 hs</option>
-            <option value="24">Cada 24 hs</option>
-          </select>
-        </label>
-        <label class="lbl">Hora de primera toma<input type="time" id="mHora" value="08:00"></label>
+      <div class="cal-grid" style="margin-bottom:4px;">
+        <div class="cal-dow">L</div><div class="cal-dow">M</div><div class="cal-dow">X</div>
+        <div class="cal-dow">J</div><div class="cal-dow">V</div><div class="cal-dow">S</div><div class="cal-dow">D</div>
       </div>
-      <div class="row2">
-        <label class="lbl">Fecha de inicio<input type="date" id="mFecha"></label>
-        <label class="lbl">Cantidad de días<input type="number" id="mDias" value="5" min="1" max="30"></label>
+      <div class="cal-grid" id="calGrid"></div>
+      <div style="display:flex;gap:12px;justify-content:center;margin-top:8px;font-size:10px;color:var(--muted);">
+        <span><i class="dot d-f" style="display:inline-block;margin-right:3px;"></i>Fiebre/sínt.</span>
+        <span><i class="dot d-m" style="display:inline-block;margin-right:3px;"></i>Tomas</span>
+        <span><i class="dot d-n" style="display:inline-block;margin-right:3px;"></i>Turno/Esc.</span>
       </div>
-      <label class="lbl">Indicación / cuidado<input type="text" id="mNota" placeholder="Ej: Con comida / agitar / tibiar"></label>
-      <button class="btn-prim btn-block" onclick="agregarMed()">+ Guardar medicamento</button>
     </div>
 
     <div class="card">
-      <h2>Cargados ahora</h2>
-      <div id="listaMeds"></div>
-      <button class="btn-sm" style="margin-top:6px;width:100%;" onclick="cargarCuadroActual()">⚡ Cargar esquema actual (27 al 31/12)</button>
+      <h2 id="lblCalDia">Detalle del día</h2>
+      <div id="calDetalle"></div>
     </div>
-  </section>
 
-  <!-- TAB 3: FIEBRE, PESO Y RESUMEN MÉDICO -->
-  <section class="tab" id="tab-fiebre">
-    <div class="card">
-      <h2>Registrar fiebre / síntoma</h2>
+    <div class="card" id="boxLogForm">
+      <h2>Anotar fiebre / síntoma / evolución</h2>
       <div class="row2">
         <label class="lbl">Temp. °C (opcional)<input type="number" id="lTemp" step="0.1" placeholder="Ej: 38.4"></label>
         <label class="lbl">Fecha y hora<input type="datetime-local" id="lFecha"></label>
       </div>
-      <label class="lbl">Qué tomó / síntomas / evolución<textarea id="lNota" placeholder="Ej: Dolor de oído, tos con moco, le di 16 ml al 2%."></textarea></label>
-      <button class="btn-prim btn-block" onclick="agregarLog()">+ Guardar registro</button>
-    </div>
-
-    <div class="card">
-      <h2>Peso actual e historial</h2>
-      <div class="row2">
-        <label class="lbl">Nombre / Apodo en ficha<input type="text" id="cfgNombre" placeholder="Ej: Mateo" oninput="guardarPerfil()"></label>
-        <label class="lbl">Peso actual (kg)<input type="number" id="cfgPeso" step="0.1" placeholder="30" oninput="guardarPerfil()"></label>
-      </div>
-      <label class="lbl">Alergias / Antecedentes (para guardia)<input type="text" id="cfgAnt" placeholder="Ej: Fiebres rebeldes, alergias..." oninput="guardarPerfil()"></label>
-      <button class="btn-ok btn-sm btn-block" onclick="copiarResumenMedico()">📋 Copiar resumen p/ WhatsApp / Médico</button>
-    </div>
-
-    <div class="card">
-      <h2>Historial registrado</h2>
-      <div id="listaLogs"></div>
+      <label class="lbl">Qué tomó / síntomas / evolución<textarea id="lNota" placeholder="Ej: Tos con moco, dolor de oído, bajó a la hora."></textarea></label>
+      <button class="btn-prim btn-blk" onclick="agregarLog()">+ Guardar registro</button>
     </div>
   </section>
 
-  <!-- TAB 4: RESPALDO DRIVE & IMPRIMIR -->
-  <section class="tab" id="tab-respaldo">
+  <!-- ============================================================
+       3. TAB CALC + RECETAS + HISTÓRICO + BOTIQUÍN
+       ============================================================ -->
+  <section class="tab" id="tab-calc">
+    <div class="sub-nav">
+      <button class="chip active" onclick="verSub('calc','dosis',this)">Calculadora</button>
+      <button class="chip" onclick="verSub('calc','recetas',this)">Recetas activas</button>
+      <button class="chip" onclick="verSub('calc','cuadros',this)">Historial cuadros</button>
+      <button class="chip" onclick="verSub('calc','botiquin',this)">Botiquín</button>
+    </div>
+
+    <!-- Sub: Calculadora por peso -->
+    <div class="subtab active" id="sub-calc-dosis">
+      <div class="card">
+        <h2>Calculadora orientativa por peso</h2>
+        <div class="row2">
+          <label class="lbl">Peso actual (kg)<input type="number" id="calcPeso" step="0.5" placeholder="Ej: 30" oninput="calcularDosis()"></label>
+          <label class="lbl">Medicamento
+            <select id="calcMed" onchange="calcularDosis()">
+              <option value="ibu2">Ibuprofeno 2% (jarabe)</option>
+              <option value="ibu4">Ibuprofeno 4% (jarabe)</option>
+              <option value="para120">Paracetamol jarabe 120 mg/5 ml</option>
+              <option value="para160">Paracetamol jarabe 160 mg/5 ml</option>
+              <option value="paraG">Paracetamol gotas 100 mg/ml</option>
+              <option value="dipG">Dipirona gotas 500 mg/ml</option>
+              <option value="dipJ">Dipirona jarabe 250 mg/5 ml</option>
+              <option value="diox">Dioxadol gotas (400/120 mg/ml)</option>
+              <option value="difen12">Difenhidramina jar. 12,5 mg/5 ml</option>
+              <option value="difen25">Difenhidramina jar. 25 mg/5 ml</option>
+              <option value="rinob">Rino-B Nebu (Budesonida 1 mg/ml)</option>
+            </select>
+          </label>
+        </div>
+        <div id="calcOut" class="calc-res"></div>
+        <p style="font-size:10.5px;color:var(--muted);margin-top:8px;">Orientación de referencia. Siempre chequear la concentración exacta en el frasco, el vencimiento y confirmar con pediatra/prospecto.</p>
+      </div>
+    </div>
+
+    <!-- Sub: Recetas activas -->
+    <div class="subtab" id="sub-calc-recetas">
+      <div class="card">
+        <h2>Agregar medicamento al esquema</h2>
+        <div class="row2">
+          <label class="lbl">Nombre<input type="text" id="mNombre" placeholder="Ej: Ibuprofeno 4%"></label>
+          <label class="lbl">Dosis<input type="text" id="mDosis" placeholder="Ej: 8 ml"></label>
+        </div>
+        <div class="row2">
+          <label class="lbl">Frecuencia
+            <select id="mCada">
+              <option value="6">Cada 6 hs</option>
+              <option value="8" selected>Cada 8 hs</option>
+              <option value="12">Cada 12 hs</option>
+              <option value="24">Cada 24 hs</option>
+            </select>
+          </label>
+          <label class="lbl">Hora 1ra toma<input type="time" id="mHora" value="08:00"></label>
+        </div>
+        <div class="row2">
+          <label class="lbl">Fecha inicio<input type="date" id="mFecha"></label>
+          <label class="lbl">Días<input type="number" id="mDias" value="5" min="1" max="60"></label>
+        </div>
+        <label class="lbl">Cuidado / nota<input type="text" id="mNota" placeholder="Ej: Con comida / agitar / tibiar"></label>
+        <button class="btn-prim btn-blk" onclick="agregarMed()">+ Agregar al esquema</button>
+      </div>
+
+      <div class="card">
+        <h2>Medicamentos activos</h2>
+        <div id="listaMeds"></div>
+        <button class="btn-ok btn-sm btn-blk" style="margin-top:8px;" onclick="archivarCuadroModal()">📦 Archivar esquema actual en Historial</button>
+      </div>
+    </div>
+
+    <!-- Sub: Historial de cuadros cerrados -->
+    <div class="subtab" id="sub-calc-cuadros">
+      <div class="card">
+        <h2>Guardar cuadro en historial</h2>
+        <div class="row2">
+          <label class="lbl">Fecha / mes<input type="date" id="cFecha"></label>
+          <label class="lbl">Diagnóstico / cuadro<input type="text" id="cDiag" placeholder="Ej: Otitis media + viral"></label>
+        </div>
+        <label class="lbl">Qué le indicaron / qué funcionó mejor<textarea id="cNotas" placeholder="Ej: Respondió mejor a Dioxadol; completó 5 días de..."></textarea></label>
+        <label class="lbl">Link de receta en Drive (opcional)<input type="url" id="cLink" placeholder="https://drive.google.com/..."></label>
+        <button class="btn-prim btn-blk" onclick="agregarCuadro()">+ Guardar cuadro</button>
+      </div>
+      <div class="card">
+        <h2>Cuadros anteriores</h2>
+        <div id="listaCuadros"></div>
+      </div>
+    </div>
+
+    <!-- Sub: Botiquín y vencimientos -->
+    <div class="subtab" id="sub-calc-botiquin">
+      <div class="card">
+        <h2>Agregar frasco al botiquín</h2>
+        <div class="row2">
+          <label class="lbl">Medicamento<input type="text" id="bNombre" placeholder="Ej: Rino-B Nebu"></label>
+          <label class="lbl">Concentración<input type="text" id="bConc" placeholder="Ej: 1 mg/ml"></label>
+        </div>
+        <div class="row2">
+          <label class="lbl">Vencimiento<input type="month" id="bVto"></label>
+          <label class="lbl">Estado
+            <select id="bEst">
+              <option value="ok">Disponible</option>
+              <option value="poco">Queda poco / reponer</option>
+              <option value="revisar">Etiqueta borrada / revisar</option>
+            </select>
+          </label>
+        </div>
+        <label class="lbl">Nota (ej. fecha apertura)<input type="text" id="bNota" placeholder="Opcional"></label>
+        <button class="btn-prim btn-blk" onclick="agregarBotiquin()">+ Guardar en botiquín</button>
+      </div>
+      <div class="card">
+        <h2>Frascos en casa</h2>
+        <div id="listaBotiquin"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       4. TAB FICHA (DATOS, VACUNAS, AUH, ESCUELA, TURNOS, LINKS)
+       ============================================================ -->
+  <section class="tab" id="tab-ficha">
+    <div class="sub-nav">
+      <button class="chip active" onclick="verSub('ficha','datos',this)">Datos</button>
+      <button class="chip" onclick="verSub('ficha','vacunas',this)">Vacunas</button>
+      <button class="chip" onclick="verSub('ficha','auh',this)">AUH</button>
+      <button class="chip" onclick="verSub('ficha','escuela',this)">Escuela</button>
+      <button class="chip" onclick="verSub('ficha','turnos',this)">Turnos</button>
+      <button class="chip" onclick="verSub('ficha','docs',this)">Drive Docs</button>
+    </div>
+
+    <!-- Sub: Datos y Pesos -->
+    <div class="subtab active" id="sub-ficha-datos">
+      <div class="card">
+        <h2>Ficha personal y emergencia</h2>
+        <div class="row2">
+          <label class="lbl">Nombre completo<input type="text" id="pNombre" oninput="guardarPerfil()"></label>
+          <label class="lbl">DNI<input type="text" id="pDni" oninput="guardarPerfil()"></label>
+        </div>
+        <div class="row3">
+          <label class="lbl">Fecha nac.<input type="date" id="pFnac" oninput="guardarPerfil()"></label>
+          <label class="lbl">Peso (kg)<input type="number" step="0.1" id="pPeso" oninput="guardarPerfil()"></label>
+          <label class="lbl">Grupo sang.<input type="text" id="pGrupo" placeholder="Ej: O+" oninput="guardarPerfil()"></label>
+        </div>
+        <div class="row2">
+          <label class="lbl">Talle ropa<input type="text" id="pRopa" placeholder="Ej: 10" oninput="guardarPerfil()"></label>
+          <label class="lbl">Talle calzado<input type="text" id="pCalz" placeholder="Ej: 33" oninput="guardarPerfil()"></label>
+        </div>
+        <div class="row2">
+          <label class="lbl">Obra social / CAPS<input type="text" id="pObra" oninput="guardarPerfil()"></label>
+          <label class="lbl">Pediatra / Tel.<input type="text" id="pPed" oninput="guardarPerfil()"></label>
+        </div>
+        <label class="lbl">Alergias<input type="text" id="pAler" placeholder="Ninguna registrada" oninput="guardarPerfil()"></label>
+        <label class="lbl">Antecedentes útiles p/ guardia<textarea id="pAnt" oninput="guardarPerfil()"></textarea></label>
+        <div class="row2">
+          <button class="btn-ok btn-sm" onclick="copiarDatosBasicos()">📋 Copiar datos</button>
+          <button class="btn-prim btn-sm" onclick="copiarResumenMedico()">📋 Resumen médico</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Historial de pesos</h2>
+        <div class="row3" style="align-items:end;">
+          <label class="lbl" style="margin:0;">Fecha<input type="date" id="wFecha"></label>
+          <label class="lbl" style="margin:0;">Peso kg<input type="number" step="0.1" id="wKg" placeholder="30"></label>
+          <button class="btn-prim" style="height:38px;" onclick="agregarPeso()">+ Sumar</button>
+        </div>
+        <div id="listaPesos" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <!-- Sub: Vacunas -->
+    <div class="subtab" id="sub-ficha-vacunas">
+      <div class="card">
+        <h2>Control de vacunas</h2>
+        <div class="row3">
+          <label class="lbl" style="grid-column:span 2;">Vacuna / dosis<input type="text" id="vNombre" placeholder="Ej: Triple bacteriana (11 años)"></label>
+          <label class="lbl">Estado
+            <select id="vEst">
+              <option value="ok">Aplicada</option>
+              <option value="pend">Pendiente</option>
+            </select>
+          </label>
+        </div>
+        <div class="row2">
+          <label class="lbl">Fecha (o edad que toca)<input type="text" id="vFecha" placeholder="Ej: 11 años / 2029"></label>
+          <label class="lbl">Nota / lugar<input type="text" id="vNota" placeholder="Opcional"></label>
+        </div>
+        <div class="row2">
+          <button class="btn-prim" onclick="agregarVacuna()">+ Guardar vacuna</button>
+          <button class="btn-sm" onclick="cargarVacunas11()">+ Recordatorio 11 años</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Registro</h2>
+        <div id="listaVacunas"></div>
+      </div>
+    </div>
+
+    <!-- Sub: Libreta AUH -->
+    <div class="subtab" id="sub-ficha-auh">
+      <div class="card">
+        <h2>Seguimiento Libreta AUH</h2>
+        <div class="row2">
+          <label class="lbl">Año<input type="number" id="aAnio" value="2026"></label>
+          <label class="lbl">Fecha presentada<input type="date" id="aFecha"></label>
+        </div>
+        <div style="margin:4px 0 8px 0;">
+          <label class="chk-line"><input type="checkbox" id="aSalud"> Control de Salud y Vacunas firmado</label>
+          <label class="chk-line"><input type="checkbox" id="aEsc"> Escolaridad firmada</label>
+          <label class="chk-line"><input type="checkbox" id="aPres"> Presentada en ANSES / Mi ANSES</label>
+          <label class="chk-line"><input type="checkbox" id="aCob"> Retenido cobrado</label>
+        </div>
+        <label class="lbl">N° trámite / nota<input type="text" id="aNota" placeholder="Opcional"></label>
+        <label class="lbl">Link foto comprobante en Drive<input type="url" id="aLink" placeholder="https://drive.google.com/..."></label>
+        <button class="btn-prim btn-blk" onclick="agregarAuh()">+ Guardar año AUH</button>
+      </div>
+      <div class="card">
+        <h2>Años cargados</h2>
+        <div id="listaAuh"></div>
+      </div>
+    </div>
+
+    <!-- Sub: Escuela (Libreta + Conducta) -->
+    <div class="subtab" id="sub-ficha-escuela">
+      <div class="card">
+        <h2>Libreta escolar (notas y respaldo)</h2>
+        <div class="row3">
+          <label class="lbl">Año/Grado<input type="text" id="eGrado" placeholder="2026 · 2°"></label>
+          <label class="lbl">Período<input type="text" id="ePer" placeholder="1° Trim"></label>
+          <label class="lbl">Nota/Conc.<input type="text" id="eNota" placeholder="MB / 9"></label>
+        </div>
+        <label class="lbl">Materia / observación<input type="text" id="eMat" placeholder="Ej: Lengua / General"></label>
+        <button class="btn-prim btn-blk" onclick="agregarNotaEsc()">+ Guardar calificación</button>
+        <div id="listaNotasEsc" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Fotos / PDF de libreta escolar (Links Drive)</h2>
+        <div class="row2">
+          <label class="lbl">Descripción<input type="text" id="elNom" placeholder="Ej: Libreta 2° grado 2026"></label>
+          <label class="lbl">URL en Drive<input type="url" id="elUrl" placeholder="https://drive.google.com/..."></label>
+        </div>
+        <button class="btn-prim btn-blk" onclick="agregarLinkLibreta()">+ Guardar link de libreta</button>
+        <div id="listaLibretaLinks" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Conducta, sueño y avisos de la seño</h2>
+        <label class="lbl">Fecha<input type="date" id="coFecha"></label>
+        <label class="lbl">Nota<textarea id="coTxt" placeholder="Ej: Comentario de la seño, episodio, sueño, concentración..."></textarea></label>
+        <button class="btn-prim btn-blk" onclick="agregarConducta()">+ Guardar observación</button>
+        <div id="listaConducta" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <!-- Sub: Turnos -->
+    <div class="subtab" id="sub-ficha-turnos">
+      <div class="card">
+        <h2>Agendar turno / recordatorio</h2>
+        <div class="row2">
+          <label class="lbl">Fecha y hora<input type="datetime-local" id="tFh"></label>
+          <label class="lbl">Profesional / tema<input type="text" id="tTit" placeholder="Ej: Pediatra / Oculista"></label>
+        </div>
+        <label class="lbl">Lugar / qué llevar<input type="text" id="tLugar" placeholder="Ej: CAPS · llevar libreta y DNI"></label>
+        <button class="btn-prim btn-blk" onclick="agregarTurno()">+ Guardar turno</button>
+      </div>
+      <div class="card">
+        <h2>Próximos y pasados</h2>
+        <div id="listaTurnos"></div>
+      </div>
+    </div>
+
+    <!-- Sub: Docs en Drive -->
+    <div class="subtab" id="sub-ficha-docs">
+      <div class="card">
+        <h2>Respaldo de documentos (Links de Drive)</h2>
+        <p style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">Subí las fotos de DNI, carnet de vacunas, estudios o recetas a una carpeta de tu Drive y pegá acá el link (así la app queda liviana).</p>
+        <div class="row2">
+          <label class="lbl">Documento<input type="text" id="dNom" placeholder="Ej: DNI frente y dorso"></label>
+          <label class="lbl">Link Drive<input type="url" id="dUrl" placeholder="https://drive.google.com/..."></label>
+        </div>
+        <button class="btn-prim btn-blk" onclick="agregarDoc()">+ Guardar link</button>
+        <div id="listaDocs" style="margin-top:10px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       5. TAB DRIVE & IMPRIMIR A4
+       ============================================================ -->
+  <section class="tab" id="tab-drive">
     <div class="card">
-      <h2>Respaldo automático en Google Drive (Sheet)</h2>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Pegá la URL <code>/exec</code> de tu Apps Script y la clave <code>APP_PASS</code>. Se guarda solo cada vez que tildás una toma o cargás un dato.</p>
+      <h2>Respaldo automático en Google Drive</h2>
       <label class="lbl">URL de Apps Script (/exec)<input type="url" id="syncUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
-      <label class="lbl">Clave secreta (APP_PASS)<input type="password" id="syncPass" placeholder="Tu clave secreta"></label>
+      <label class="lbl">Clave secreta (APP_PASS)<input type="password" id="syncPass" placeholder="Tu clave"></label>
       <div class="row2">
         <button class="btn-prim" onclick="guardarConfigSync(true)">Guardar y subir</button>
         <button onclick="traerDeDrive()">⬇ Traer de Drive</button>
@@ -241,388 +571,664 @@
     </div>
 
     <div class="card">
-      <h2>Respaldo manual (.json) e Impresión A4</h2>
-      <div class="row2" style="margin-bottom:8px;">
+      <h2>Imprimir A4 en blanco y negro (p/ anillar)</h2>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn-ok" onclick="imprimir('horarios')">🖨️ Planilla de horarios 5 días (c/ casillas)</button>
+        <button onclick="imprimir('ficha')">🖨️ Ficha médica + Vacunas + AUH</button>
+        <button onclick="imprimir('historial')">🖨️ Historial completo + Escuela</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Respaldo manual (.json)</h2>
+      <div class="row2">
         <button onclick="bajarJson()">⬇ Bajar .json</button>
         <button onclick="document.getElementById('inJson').click()">⬆ Restaurar .json</button>
         <input type="file" id="inJson" accept=".json" style="display:none;" onchange="restaurarJson(this.files[0])">
       </div>
-      <button class="btn-ok btn-block" onclick="imprimirA4()">🖨️ Imprimir ficha y registro en A4 (B&amp;N)</button>
-      <button class="btn-sm btn-block" style="margin-top:10px;color:#fca5a5;" onclick="borrarTodoLocal()">🗑 Borrar datos de este dispositivo</button>
+      <button class="btn-sm btn-blk btn-danger" style="margin-top:10px;" onclick="borrarTodoLocal()">🗑 Vaciar datos de este dispositivo</button>
     </div>
   </section>
 </div>
 
-<!-- Barra inferior -->
 <nav class="bottom-nav">
-  <button class="nav-btn active" onclick="cambiarTab('hoy', this)"><span class="ico">✓</span>Hoy</button>
-  <button class="nav-btn" onclick="cambiarTab('recetas', this)"><span class="ico">💊</span>Recetas</button>
-  <button class="nav-btn" onclick="cambiarTab('fiebre', this)"><span class="ico">🌡</span>Fiebre</button>
-  <button class="nav-btn" onclick="cambiarTab('respaldo', this)"><span class="ico">☁</span>Drive</button>
+  <button class="nav-btn active" onclick="cambiarTab('hoy',this)"><span class="ico">✓</span>Hoy</button>
+  <button class="nav-btn" onclick="cambiarTab('cal',this)"><span class="ico">📅</span>Cal</button>
+  <button class="nav-btn" onclick="cambiarTab('calc',this)"><span class="ico">💊</span>Calc</button>
+  <button class="nav-btn" onclick="cambiarTab('ficha',this)"><span class="ico">📋</span>Ficha</button>
+  <button class="nav-btn" onclick="cambiarTab('drive',this)"><span class="ico">☁</span>Drive</button>
 </nav>
 
-<!-- Salida limpia para impresora láser A4 -->
 <div id="printArea"></div>
 
 <script>
 var STORE_KEY = 'salud_app_db_v1';
 var SYNC_KEY  = 'salud_app_sync_v1';
 
-var DB = {
-  perfil: { nombre: 'Paciente', peso: '', ant: '' },
-  meds: [],
-  checks: {},
-  logs: [],
-  updatedAt: ''
-};
+var DB = {};
+function asegurarEstructura() {
+  if (!DB.perfil) DB.perfil = {};
+  var pDef = { nombre:'', dni:'', fnac:'', peso:'', grupo:'', ropa:'', calz:'', obra:'', ped:'', aler:'', ant:'' };
+  DB.perfil = Object.assign(pDef, DB.perfil);
+  if (!Array.isArray(DB.meds)) DB.meds = [];
+  if (!DB.checks || typeof DB.checks !== 'object') DB.checks = {};
+  if (!Array.isArray(DB.logs)) DB.logs = [];
+  if (!Array.isArray(DB.cuadros)) DB.cuadros = [];
+  if (!Array.isArray(DB.botiquin)) DB.botiquin = [];
+  if (!Array.isArray(DB.pesos)) DB.pesos = [];
+  if (!Array.isArray(DB.vacunas)) DB.vacunas = [];
+  if (!Array.isArray(DB.auh)) DB.auh = [];
+  if (!DB.escuela) DB.escuela = {};
+  if (!Array.isArray(DB.escuela.notas)) DB.escuela.notas = [];
+  if (!Array.isArray(DB.escuela.libretaLinks)) DB.escuela.libretaLinks = [];
+  if (!Array.isArray(DB.escuela.conducta)) DB.escuela.conducta = [];
+  if (!Array.isArray(DB.turnos)) DB.turnos = [];
+  if (!Array.isArray(DB.docs)) DB.docs = [];
+}
+
 var SYNC = { url: '', pass: '' };
 var fechaVista = hoyLocal();
+var calMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+var calSel = hoyLocal();
 var syncTimer = null;
 
-function hoyLocal() {
-  var d = new Date();
-  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
-}
-function ahoraLocalDT() {
-  var d = new Date();
-  return hoyLocal() + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-}
 function pad2(n) { return (n < 10 ? '0' : '') + n; }
-function esc(t) { return String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-function sumarDias(iso, delta) {
-  var p = iso.split('-').map(Number);
-  var d = new Date(p[0], p[1] - 1, p[2] + delta);
-  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
-}
-function diffDias(isoA, isoB) {
-  var a = isoA.split('-').map(Number), b = isoB.split('-').map(Number);
-  return Math.round((new Date(b[0], b[1] - 1, b[2]) - new Date(a[0], a[1] - 1, a[2])) / 86400000);
-}
-function fmtFechaCorta(iso) {
-  var p = iso.split('-');
-  var dias = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
-  var dt = new Date(+p[0], +p[1] - 1, +p[2]);
-  return dias[dt.getDay()] + ' ' + p[2] + '/' + p[1];
-}
+function hoyLocal() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+function ahoraLocalDT() { var d = new Date(); return hoyLocal() + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function esc(t) { return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function sumarDias(iso, delta) { var p = iso.split('-').map(Number); var d = new Date(p[0], p[1]-1, p[2]+delta); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function diffDias(a, b) { var pa=a.split('-').map(Number), pb=b.split('-').map(Number); return Math.round((new Date(pb[0],pb[1]-1,pb[2])-new Date(pa[0],pa[1]-1,pa[2]))/86400000); }
+function fmtF(iso) { if(!iso) return ''; var p=iso.split('-'); if(p.length<3) return iso; var ds=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']; return ds[new Date(+p[0],+p[1]-1,+p[2]).getDay()]+' '+p[2]+'/'+p[1]+'/'+p[0].slice(-2); }
+function fmtNum(n) { return (Math.round(n*10)/10).toString().replace('.', ','); }
 
-function guardarLocal(dispararSync) {
+function guardar(sync) {
   DB.updatedAt = new Date().toISOString();
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); } catch (e) {}
-  if (dispararSync && SYNC.url && SYNC.pass) {
-    clearTimeout(syncTimer);
-    syncTimer = setTimeout(subirADrive, 800);
-  }
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); } catch(e) {}
+  if (sync && SYNC.url && SYNC.pass) { clearTimeout(syncTimer); syncTimer = setTimeout(subirADrive, 850); }
 }
-
-function cargarLocal() {
+function cargar() {
   try {
-    var r = localStorage.getItem(STORE_KEY);
-    if (r) DB = Object.assign(DB, JSON.parse(r));
-    var s = localStorage.getItem(SYNC_KEY);
-    if (s) SYNC = Object.assign(SYNC, JSON.parse(s));
-  } catch (e) {}
+    var r = localStorage.getItem(STORE_KEY); if (r) DB = JSON.parse(r);
+    var s = localStorage.getItem(SYNC_KEY); if (s) SYNC = Object.assign(SYNC, JSON.parse(s));
+  } catch(e) {}
+  asegurarEstructura();
+}
+function setPill(txt, cls) { var el=document.getElementById('syncPill'); el.textContent=txt; el.className='pill '+(cls||''); }
+
+function cambiarTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('active', t.id==='tab-'+id); });
+  document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.toggle('active', b===btn); });
+  if (id==='hoy') { renderAlertas(); renderHoy(); }
+  if (id==='cal') { document.getElementById('lFecha').value = ahoraLocalDT(); renderCal(); }
+  if (id==='calc') { if(DB.perfil.peso && !document.getElementById('calcPeso').value) document.getElementById('calcPeso').value=DB.perfil.peso; calcularDosis(); renderMeds(); renderCuadros(); renderBotiquin(); }
+  if (id==='ficha') { renderTodoFicha(); }
+}
+function verSub(parent, sub, btn) {
+  var sec = document.getElementById('tab-'+parent);
+  sec.querySelectorAll('.subtab').forEach(function(s){ s.classList.toggle('active', s.id==='sub-'+parent+'-'+sub); });
+  sec.querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('active', c===btn); });
+}
+function irARegistroFiebre() {
+  var btns = document.querySelectorAll('.nav-btn');
+  cambiarTab('cal', btns[1]);
+  setTimeout(function(){ document.getElementById('boxLogForm').scrollIntoView({behavior:'smooth'}); }, 60);
 }
 
-function setPill(txt, cls) {
-  var el = document.getElementById('syncPill');
-  el.textContent = txt;
-  el.className = 'sync-pill ' + (cls || '');
-}
-
-function cambiarTab(nombre, btn) {
-  document.querySelectorAll('.tab').forEach(function(t) { t.classList.toggle('active', t.id === 'tab-' + nombre); });
-  document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.toggle('active', b === btn); });
-  if (nombre === 'hoy') renderHoy();
-  if (nombre === 'recetas') renderMeds();
-  if (nombre === 'fiebre') { document.getElementById('lFecha').value = ahoraLocalDT(); renderLogs(); }
-}
-
-// ==========================================
-// TAB 1: HOY (HORARIOS + TILDES)
-// ==========================================
-function horasDelDia(inicioHora, cadaHs) {
-  var parts = String(inicioHora || '08:00').split(':');
-  var baseMin = (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
-  var step = (parseInt(cadaHs, 10) || 8) * 60;
-  var res = [];
-  for (var m = baseMin % step; m < 1440; m += step) {
-    res.push(pad2(Math.floor(m / 60)) + ':' + pad2(m % 60));
-  }
-  return res.sort();
-}
-
-function moverDia(delta) { fechaVista = sumarDias(fechaVista, delta); renderHoy(); }
-function irAHoy() { fechaVista = hoyLocal(); renderHoy(); }
-
-function renderHoy() {
-  var esHoy = (fechaVista === hoyLocal());
-  document.getElementById('lblFechaVista').textContent = (esHoy ? 'Hoy · ' : '') + fmtFechaCorta(fechaVista);
-  document.getElementById('appTitle').textContent = DB.perfil.nombre && DB.perfil.nombre !== 'Paciente'
-    ? ('Salud · ' + DB.perfil.nombre) : 'Control de Salud';
-
-  var eventos = [];
-  (DB.meds || []).forEach(function(m) {
-    var dif = diffDias(m.fechaInicio, fechaVista);
-    if (dif < 0 || dif >= (parseInt(m.dias, 10) || 1)) return;
-    horasDelDia(m.inicioHora, m.cadaHs).forEach(function(h) {
-      eventos.push({ med: m, hora: h, diaNum: dif + 1, key: fechaVista + '|' + m.id + '|' + h });
-    });
+// ALERTAS
+function renderAlertas() {
+  var avisos = [];
+  var hoy = hoyLocal();
+  var mesHoy = hoy.slice(0,7);
+  DB.botiquin.forEach(function(b){
+    if (b.vto && b.vto <= mesHoy) avisos.push('Botiquín: ' + b.nombre + ' vencido o vence este mes ('+b.vto+')');
+    else if (b.est === 'poco') avisos.push('Reponer: ' + b.nombre);
   });
-  eventos.sort(function(a, b) { return a.hora.localeCompare(b.hora); });
+  DB.turnos.forEach(function(t){
+    if (!t.fh) return;
+    var d = diffDias(hoy, t.fh.slice(0,10));
+    if (d === 0) avisos.push('Turno HOY: ' + t.tit + ' (' + t.fh.slice(11,16) + ')');
+    else if (d === 1) avisos.push('Turno mañana: ' + t.tit + ' (' + t.fh.slice(11,16) + ')');
+  });
+  document.getElementById('homeAlerts').innerHTML = avisos.length
+    ? '<div class="alert-banner">' + avisos.map(function(a){ return '• ' + esc(a); }).join('<br>') + '</div>' : '';
+}
 
-  var hechos = eventos.filter(function(ev) { return !!DB.checks[ev.key]; }).length;
-  document.getElementById('lblProgreso').textContent = hechos + ' / ' + eventos.length + ' tomas hechas';
-
+// HOY
+function horasDelDia(ini, cada) {
+  var ps = String(ini||'08:00').split(':');
+  var base = (parseInt(ps[0],10)||0)*60 + (parseInt(ps[1],10)||0);
+  var step = (parseInt(cada,10)||8)*60;
+  var out = [];
+  for (var m = base % step; m < 1440; m += step) out.push(pad2(Math.floor(m/60))+':'+pad2(m%60));
+  return out.sort();
+}
+function moverDia(d){ fechaVista = sumarDias(fechaVista, d); renderHoy(); }
+function irAHoy(){ fechaVista = hoyLocal(); renderHoy(); }
+function renderHoy() {
+  document.getElementById('appTitle').textContent = DB.perfil.nombre ? ('Agenda · ' + DB.perfil.nombre) : 'Agenda';
+  document.getElementById('lblFechaVista').textContent = (fechaVista===hoyLocal()?'Hoy · ':'') + fmtF(fechaVista);
+  var evs = [];
+  DB.meds.forEach(function(m){
+    var dif = diffDias(m.fechaInicio, fechaVista);
+    if (dif < 0 || dif >= (parseInt(m.dias,10)||1)) return;
+    horasDelDia(m.inicioHora, m.cadaHs).forEach(function(h){ evs.push({med:m, hora:h, dia:dif+1, key:fechaVista+'|'+m.id+'|'+h}); });
+  });
+  evs.sort(function(a,b){ return a.hora.localeCompare(b.hora); });
+  var hechos = evs.filter(function(e){ return !!DB.checks[e.key]; }).length;
+  document.getElementById('lblProgreso').textContent = hechos + ' / ' + evs.length + ' tomas hechas';
   var cont = document.getElementById('listaHoy');
-  if (!eventos.length) {
-    cont.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">No hay medicamentos cargados para este día.<br><button class="btn-prim btn-sm" style="margin-top:10px;" onclick="cargarCuadroActual(); renderHoy();">⚡ Cargar cuadro actual (27 al 31/12)</button></div>';
+  if (!evs.length) {
+    cont.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">Sin medicación activa para este día.<br><span style="font-size:11.5px;">Cargá una receta en la pestaña <b>Calc → Recetas activas</b>.</span></div>';
     return;
   }
-
-  cont.innerHTML = eventos.map(function(ev) {
-    var mark = DB.checks[ev.key];
-    return '<div class="dose-item ' + (mark ? 'done' : '') + '" onclick="toggleCheck(\'' + ev.key + '\')">' +
-      '<div class="dose-time">' + esc(ev.hora) + '</div>' +
-      '<div class="dose-info"><strong>' + esc(ev.med.nombre) + ' · ' + esc(ev.med.dosis) + '</strong>' +
-      '<small>' + esc(ev.med.nota || '') + (mark ? ' · ✓ dada ' + esc(mark) : ' · Día ' + ev.diaNum + '/' + ev.med.dias) + '</small></div>' +
-      '<div class="dose-chk">✓</div></div>';
+  cont.innerHTML = evs.map(function(e){
+    var mk = DB.checks[e.key];
+    return '<div class="dose '+(mk?'done':'')+'" onclick="toggleChk(\''+e.key+'\')">' +
+      '<div class="dose-t">'+esc(e.hora)+'</div>' +
+      '<div class="dose-i"><strong>'+esc(e.med.nombre)+' · '+esc(e.med.dosis)+'</strong>' +
+      '<small>'+esc(e.med.nota||'')+(mk?' · ✓ '+esc(mk):' · Día '+e.dia+'/'+e.med.dias)+'</small></div>' +
+      '<div class="dose-c">✓</div></div>';
   }).join('');
 }
+function toggleChk(k){
+  if (DB.checks[k]) delete DB.checks[k];
+  else { var d=new Date(); DB.checks[k]=pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+  guardar(true); renderHoy();
+}
 
-function toggleCheck(key) {
-  if (DB.checks[key]) delete DB.checks[key];
-  else {
-    var d = new Date();
-    DB.checks[key] = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+// CALENDARIO
+function moverMes(d){ calMes = new Date(calMes.getFullYear(), calMes.getMonth()+d, 1); renderCal(); }
+function renderCal() {
+  var y = calMes.getFullYear(), m = calMes.getMonth();
+  var meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  document.getElementById('lblMesCal').textContent = meses[m] + ' ' + y;
+  var firstDow = (new Date(y, m, 1).getDay() + 6) % 7; // L=0..D=6
+  var daysInMonth = new Date(y, m+1, 0).getDate();
+  var hoy = hoyLocal();
+
+  var marksF = {}, marksM = {}, marksN = {};
+  DB.logs.forEach(function(l){ if(l.fh) marksF[l.fh.slice(0,10)] = true; });
+  Object.keys(DB.checks).forEach(function(k){ marksM[k.split('|')[0]] = true; });
+  DB.turnos.forEach(function(t){ if(t.fh) marksN[t.fh.slice(0,10)] = true; });
+  DB.escuela.conducta.forEach(function(c){ if(c.fecha) marksN[c.fecha] = true; });
+  DB.cuadros.forEach(function(c){ if(c.fecha) marksF[c.fecha] = true; });
+
+  var html = '';
+  for (var i=0; i<firstDow; i++) html += '<div class="cal-day empty"></div>';
+  for (var d=1; d<=daysInMonth; d++) {
+    var iso = y+'-'+pad2(m+1)+'-'+pad2(d);
+    var cls = 'cal-day' + (iso===hoy?' today':'') + (iso===calSel?' sel':'');
+    var dots = (marksF[iso]?'<span class="dot d-f"></span>':'') + (marksM[iso]?'<span class="dot d-m"></span>':'') + (marksN[iso]?'<span class="dot d-n"></span>':'');
+    html += '<div class="'+cls+'" onclick="selDia(\''+iso+'\')"><span>'+d+'</span><div class="dots">'+dots+'</div></div>';
   }
-  guardarLocal(true);
-  renderHoy();
+  document.getElementById('calGrid').innerHTML = html;
+  renderCalDetalle();
 }
-
-// ==========================================
-// TAB 2: RECETAS
-// ==========================================
-function agregarMed() {
-  var nombre = document.getElementById('mNombre').value.trim();
-  var dosis  = document.getElementById('mDosis').value.trim();
-  if (!nombre) { alert('Escribí el nombre del medicamento.'); return; }
-  DB.meds.push({
-    id: 'm' + Date.now(),
-    nombre: nombre,
-    dosis: dosis || '-',
-    cadaHs: parseInt(document.getElementById('mCada').value, 10) || 8,
-    horaRaw: '',
-    inicioHora: document.getElementById('mHora').value || '08:00',
-    fechaInicio: document.getElementById('mFecha').value || hoyLocal(),
-    dias: parseInt(document.getElementById('mDias').value, 10) || 5,
-    nota: document.getElementById('mNota').value.trim()
+function selDia(iso){ calSel = iso; renderCal(); }
+function renderCalDetalle() {
+  document.getElementById('lblCalDia').textContent = 'Detalle · ' + fmtF(calSel);
+  var out = [];
+  DB.logs.filter(function(l){ return (l.fh||'').slice(0,10)===calSel; }).forEach(function(l){
+    out.push('<div class="item"><div><strong>🌡 '+esc(l.fh.slice(11,16))+(l.temp?' · '+esc(l.temp)+' °C':'')+'</strong><small>'+esc(l.nota)+'</small></div><button class="btn-sm" onclick="borrarArr(\'logs\',\''+l.id+'\',renderCal)">✕</button></div>');
   });
-  document.getElementById('mNombre').value = '';
-  document.getElementById('mDosis').value = '';
-  document.getElementById('mNota').value = '';
-  guardarLocal(true);
-  renderMeds();
-  renderHoy();
-}
-
-function borrarMed(id) {
-  if (!confirm('¿Eliminar este medicamento del esquema?')) return;
-  DB.meds = DB.meds.filter(function(m) { return m.id !== id; });
-  guardarLocal(true);
-  renderMeds();
-  renderHoy();
-}
-
-function renderMeds() {
-  var cont = document.getElementById('listaMeds');
-  if (!DB.meds.length) { cont.innerHTML = '<p style="font-size:12.5px;color:var(--muted);">Todavía no cargaste ningún medicamento.</p>'; return; }
-  cont.innerHTML = DB.meds.map(function(m) {
-    return '<div class="list-row"><div><strong>' + esc(m.nombre) + ' · ' + esc(m.dosis) + '</strong>' +
-      '<small>Cada ' + m.cadaHs + ' hs (inicio ' + esc(m.inicioHora) + ') · ' + m.dias + ' días desde ' + fmtFechaCorta(m.fechaInicio) + '</small>' +
-      (m.nota ? '<small>' + esc(m.nota) + '</small>' : '') + '</div>' +
-      '<button class="btn-sm" onclick="borrarMed(\'' + m.id + '\')">✕</button></div>';
-  }).join('');
-}
-
-function cargarCuadroActual() {
-  if (DB.meds.length && !confirm('¿Agregar el esquema del 27 al 31/12/2026?')) return;
-  DB.perfil.nombre = DB.perfil.nombre === 'Paciente' ? 'Mateo' : DB.perfil.nombre;
-  DB.perfil.peso = DB.perfil.peso || '30';
-  DB.perfil.ant = DB.perfil.ant || 'Otitis media + congestión viral (sin placas). Previo: betametasona 23-25/12.';
-  DB.meds = [
-    { id: 'ibu', nombre: 'Ibuprofeno', dosis: '8 ml (4%) / 16 ml (2%)', cadaHs: 8, inicioHora: '06:00', fechaInicio: '2026-12-27', dias: 5, nota: 'Siempre con comida o leche' },
-    { id: 'dif', nombre: 'Difenhidramina jarabe', dosis: '6 ml', cadaHs: 8, inicioHora: '17:00', fechaInicio: '2026-12-27', dias: 5, nota: 'Da sueño · tomar mucha agua' },
-    { id: 'bet', nombre: 'Betametasona gotas', dosis: '30 gotas', cadaHs: 8, inicioHora: '17:00', fechaInicio: '2026-12-27', dias: 5, nota: 'Consultar lunes c/ médico por 8 días totales' },
-    { id: 'rnb', nombre: 'Rino-B Nebu (Budesonida)', dosis: '20 gotas + 5 ml fisio', cadaHs: 8, inicioHora: '17:30', fechaInicio: '2026-12-27', dias: 5, nota: 'Agitar · enjuagar boca y lavar cara' },
-    { id: 'cir', nombre: 'Ciriax Otic (sin lidocaína)', dosis: '2 gotas oído afectado', cadaHs: 12, inicioHora: '14:15', fechaInicio: '2026-12-27', dias: 5, nota: 'Tibiar el frasco en la mano antes' }
-  ];
-  DB.checks['2026-12-27|ibu|06:00'] = '06:00';
-  DB.checks['2026-12-27|ibu|14:00'] = '14:00';
-  DB.checks['2026-12-27|dif|17:00'] = '17:00';
-  DB.checks['2026-12-27|bet|17:00'] = '17:00';
-  pintarPerfil();
-  guardarLocal(true);
-  renderMeds();
-  renderHoy();
-}
-
-// ==========================================
-// TAB 3: FIEBRE, PESO & RESUMEN
-// ==========================================
-function pintarPerfil() {
-  document.getElementById('cfgNombre').value = DB.perfil.nombre || '';
-  document.getElementById('cfgPeso').value = DB.perfil.peso || '';
-  document.getElementById('cfgAnt').value = DB.perfil.ant || '';
-}
-function guardarPerfil() {
-  DB.perfil.nombre = document.getElementById('cfgNombre').value.trim() || 'Paciente';
-  DB.perfil.peso = document.getElementById('cfgPeso').value.trim();
-  DB.perfil.ant = document.getElementById('cfgAnt').value.trim();
-  guardarLocal(true);
+  var tomas = Object.keys(DB.checks).filter(function(k){ return k.split('|')[0]===calSel; });
+  if (tomas.length) {
+    var names = tomas.map(function(k){
+      var ps=k.split('|'); var med=DB.meds.find(function(x){return x.id===ps[1];});
+      return (med?med.nombre:ps[1]) + ' (' + ps[2] + ' → ✓' + DB.checks[k] + ')';
+    }).join(' · ');
+    out.push('<div class="item"><div><strong>✓ '+tomas.length+' toma(s) registrada(s)</strong><small>'+esc(names)+'</small></div></div>');
+  }
+  DB.cuadros.filter(function(c){ return c.fecha===calSel; }).forEach(function(c){
+    out.push('<div class="item"><div><strong>📦 Cuadro: '+esc(c.diag)+'</strong><small>'+esc(c.notas)+'</small></div></div>');
+  });
+  DB.turnos.filter(function(t){ return (t.fh||'').slice(0,10)===calSel; }).forEach(function(t){
+    out.push('<div class="item"><div><strong>🏥 Turno '+esc(t.fh.slice(11,16))+': '+esc(t.tit)+'</strong><small>'+esc(t.lugar)+'</small></div></div>');
+  });
+  DB.escuela.conducta.filter(function(c){ return c.fecha===calSel; }).forEach(function(c){
+    out.push('<div class="item"><div><strong>🏫 Escuela / Conducta</strong><small>'+esc(c.txt)+'</small></div></div>');
+  });
+  document.getElementById('calDetalle').innerHTML = out.length ? out.join('') : '<p style="font-size:12px;color:var(--muted);">Sin registros ese día.</p>';
 }
 function agregarLog() {
-  var temp = document.getElementById('lTemp').value.trim();
-  var nota = document.getElementById('lNota').value.trim();
-  var fh   = document.getElementById('lFecha').value || ahoraLocalDT();
-  if (!temp && !nota) { alert('Escribí al menos la temperatura o una nota.'); return; }
-  DB.logs.unshift({ id: 'l' + Date.now(), fh: fh, temp: temp, nota: nota });
-  document.getElementById('lTemp').value = '';
-  document.getElementById('lNota').value = '';
-  guardarLocal(true);
-  renderLogs();
-}
-function borrarLog(id) {
-  DB.logs = DB.logs.filter(function(l) { return l.id !== id; });
-  guardarLocal(true);
-  renderLogs();
-}
-function renderLogs() {
-  var cont = document.getElementById('listaLogs');
-  if (!DB.logs.length) { cont.innerHTML = '<p style="font-size:12.5px;color:var(--muted);">Sin registros de fiebre todavía.</p>'; return; }
-  cont.innerHTML = DB.logs.map(function(l) {
-    return '<div class="list-row"><div><strong>' + esc(l.fh.replace('T', ' · ')) + (l.temp ? ' — ' + esc(l.temp) + ' °C' : '') + '</strong>' +
-      '<small>' + esc(l.nota) + '</small></div>' +
-      '<button class="btn-sm" onclick="borrarLog(\'' + l.id + '\')">✕</button></div>';
-  }).join('');
-}
-function copiarResumenMedico() {
-  var lines = ['*RESUMEN DE SALUD — ' + (DB.perfil.nombre || 'Paciente') + '*'];
-  if (DB.perfil.peso) lines.push('Peso actual: ' + DB.perfil.peso + ' kg');
-  if (DB.perfil.ant) lines.push('Antecedentes: ' + DB.perfil.ant);
-  if (DB.meds.length) {
-    lines.push('\n*Medicación activa:*');
-    DB.meds.forEach(function(m) { lines.push('• ' + m.nombre + ' ' + m.dosis + ' (c/' + m.cadaHs + ' hs × ' + m.dias + ' días desde ' + m.fechaInicio + ')'); });
-  }
-  if (DB.logs.length) {
-    lines.push('\n*Últimos registros:*');
-    DB.logs.slice(0, 10).forEach(function(l) { lines.push('• ' + l.fh.replace('T', ' ') + (l.temp ? ' [' + l.temp + '°C]' : '') + ': ' + l.nota); });
-  }
-  navigator.clipboard.writeText(lines.join('\n')).then(function() { alert('✓ Resumen copiado para WhatsApp o médico.'); });
+  var temp=document.getElementById('lTemp').value.trim(), nota=document.getElementById('lNota').value.trim(), fh=document.getElementById('lFecha').value||ahoraLocalDT();
+  if(!temp && !nota){ alert('Poné temperatura o una nota.'); return; }
+  DB.logs.unshift({id:'l'+Date.now(), fh:fh, temp:temp, nota:nota});
+  calSel = fh.slice(0,10);
+  document.getElementById('lTemp').value=''; document.getElementById('lNota').value='';
+  guardar(true); renderCal();
 }
 
-// ==========================================
-// TAB 4: DRIVE SYNC + JSON + IMPRIMIR A4
-// ==========================================
+// CALCULADORA POR PESO
+function calcularDosis() {
+  var p = parseFloat(document.getElementById('calcPeso').value) || parseFloat(DB.perfil.peso) || 0;
+  var m = document.getElementById('calcMed').value;
+  var out = document.getElementById('calcOut');
+  if (m === 'rinob') {
+    var ult = DB.meds.find(function(x){ return /rino|budes/i.test(x.nombre); });
+    out.innerHTML = '<div style="font-size:12px;color:var(--muted);">Rino-B Nebu (Budesonida 1 mg/ml)</div>' +
+      '<div class="calc-big" style="font-size:16px;">Según receta médica</div>' +
+      '<div class="calc-warn">La budesonida nebulizada NO se calcula solo por kilos: la define el pediatra según el cuadro.' +
+      (ult ? ' Última indicación cargada: <b>'+esc(ult.dosis)+' c/'+ult.cadaHs+' hs</b>.' : '') + '</div>' +
+      '<div class="calc-note">• Agitar bien antes de usar.<br>• Al terminar: enjuagar boca con agua y lavar la carita.</div>';
+    return;
+  }
+  if (p <= 0) { out.innerHTML = '<div class="calc-note">Ingresá el peso actual en kg para ver el cálculo orientativo.</div>'; return; }
+
+  var title='', res='', note='', warn='';
+  if (m === 'ibu2') {
+    var mn = Math.min(400, p*5)/20, mx = Math.min(400, p*10)/20;
+    title='Ibuprofeno 2% (20 mg/ml)'; res=fmtNum(mn)+' a '+fmtNum(mx)+' ml';
+    note='Dosis pediátrica orientativa (5–10 mg/kg, tope 400 mg). Cada 6 a 8 hs, siempre con comida/leche.';
+  } else if (m === 'ibu4') {
+    var mn4 = Math.min(400, p*5)/40, mx4 = Math.min(400, p*10)/40;
+    title='Ibuprofeno 4% (40 mg/ml)'; res=fmtNum(mn4)+' a '+fmtNum(mx4)+' ml';
+    note='Equivale a la mitad de ml que el 2% (5–10 mg/kg, tope 400 mg). Cada 6 a 8 hs, siempre con comida/leche.';
+  } else if (m === 'para120') {
+    var pmn = Math.min(500, p*10)/24, pmx = Math.min(500, p*15)/24;
+    title='Paracetamol jarabe 120 mg/5 ml'; res=fmtNum(pmn)+' a '+fmtNum(pmx)+' ml';
+    note='10–15 mg/kg/dosis (tope 500 mg). Cada 6 a 8 hs.';
+    warn='NO mezclar con Dioxadol (ya trae paracetamol).';
+  } else if (m === 'para160') {
+    var qmn = Math.min(500, p*10)/32, qmx = Math.min(500, p*15)/32;
+    title='Paracetamol jarabe 160 mg/5 ml'; res=fmtNum(qmn)+' a '+fmtNum(qmx)+' ml';
+    note='10–15 mg/kg/dosis (tope 500 mg). Cada 6 a 8 hs.';
+    warn='NO mezclar con Dioxadol (ya trae paracetamol).';
+  } else if (m === 'paraG') {
+    var gmn = Math.round(Math.min(500, p*10)/5), gmx = Math.round(Math.min(500, p*15)/5);
+    title='Paracetamol gotas 100 mg/ml (20 g/ml)'; res=gmn+' a '+gmx+' gotas';
+    note='10–15 mg/kg/dosis (tope 500 mg). Cada 6 a 8 hs. Verificar gotero del prospecto.';
+    warn='NO mezclar con Dioxadol (ya trae paracetamol).';
+  } else if (m === 'dipG') {
+    var dmn = Math.round(Math.min(500, p*10)/25), dmx = Math.round(Math.min(500, p*15)/25);
+    title='Dipirona gotas 500 mg/ml (20 g/ml)'; res=dmn+' a '+dmx+' gotas';
+    note='10–15 mg/kg/dosis (tope 500 mg). Cada 6 a 8 hs, uso corto.';
+    warn='NO mezclar con Dioxadol (ya trae dipirona). Vigilar ronchas/reacciones.';
+  } else if (m === 'dipJ') {
+    var jmn = Math.min(500, p*10)/50, jmx = Math.min(500, p*15)/50;
+    title='Dipirona jarabe 250 mg/5 ml'; res=fmtNum(jmn)+' a '+fmtNum(jmx)+' ml';
+    note='10–15 mg/kg/dosis (tope 500 mg). Cada 6 a 8 hs, uso corto.';
+    warn='NO mezclar con Dioxadol (ya trae dipirona).';
+  } else if (m === 'diox') {
+    var dg = Math.min(20, Math.round(p/2));
+    title='Dioxadol gotas (400/120 mg/ml)'; res=dg+' gotas (máx 3×/día)';
+    note='Equivalencia habitual 1 gota c/2 kg. Prospecto: 2–6 años 10–15 g · 7–12 años 15–20 g, hasta 3 veces/día.';
+    warn='NO sumar otro paracetamol ni otra dipirona. Uso corto.';
+  } else if (m === 'difen12') {
+    var fmn = Math.min(25, p*0.5)/2.5, fmx = Math.min(25, p*1)/2.5;
+    title='Difenhidramina 12,5 mg/5 ml (2,5 mg/ml)'; res=fmtNum(fmn)+' a '+fmtNum(fmx)+' ml';
+    note='0,5 a 1 mg/kg/dosis (tope 25 mg). Cada 6 a 8 hs.';
+    warn='Chequear concentración en la caja. Suele dar sueño (a veces agitación).';
+  } else if (m === 'difen25') {
+    var f2mn = Math.min(25, p*0.5)/5, f2mx = Math.min(25, p*1)/5;
+    title='Difenhidramina 25 mg/5 ml (5 mg/ml)'; res=fmtNum(f2mn)+' a '+fmtNum(f2mx)+' ml';
+    note='0,5 a 1 mg/kg/dosis (tope 25 mg). Cada 6 a 8 hs.';
+    warn='OJO: esta es el doble de concentrada que la común de 12,5 mg/5 ml.';
+  }
+  out.innerHTML = '<div style="font-size:12px;color:var(--muted);">'+title+' · para '+fmtNum(p)+' kg</div>' +
+    '<div class="calc-big">'+res+'</div>' +
+    '<div class="calc-note">'+note+'</div>' +
+    (warn ? '<div class="calc-warn">⚠️ '+warn+'</div>' : '');
+}
+
+// RECETAS
+function agregarMed() {
+  var nombre = document.getElementById('mNombre').value.trim();
+  if(!nombre){ alert('Escribí el nombre del medicamento.'); return; }
+  DB.meds.push({
+    id:'m'+Date.now(), nombre:nombre,
+    dosis:document.getElementById('mDosis').value.trim()||'-',
+    cadaHs:parseInt(document.getElementById('mCada').value,10)||8,
+    inicioHora:document.getElementById('mHora').value||'08:00',
+    fechaInicio:document.getElementById('mFecha').value||hoyLocal(),
+    dias:parseInt(document.getElementById('mDias').value,10)||5,
+    nota:document.getElementById('mNota').value.trim()
+  });
+  document.getElementById('mNombre').value=''; document.getElementById('mDosis').value=''; document.getElementById('mNota').value='';
+  guardar(true); renderMeds(); renderHoy();
+}
+function renderMeds() {
+  var c = document.getElementById('listaMeds');
+  if(!DB.meds.length){ c.innerHTML='<p style="font-size:12px;color:var(--muted);">No hay recetas activas cargadas.</p>'; return; }
+  c.innerHTML = DB.meds.map(function(m){
+    return '<div class="item"><div><strong>'+esc(m.nombre)+' · '+esc(m.dosis)+'</strong>' +
+      '<small>c/'+m.cadaHs+' hs (ini '+esc(m.inicioHora)+') · '+m.dias+' d desde '+fmtF(m.fechaInicio)+'</small>' +
+      (m.nota?'<small>'+esc(m.nota)+'</small>':'')+'</div>' +
+      '<button class="btn-sm" onclick="borrarArr(\'meds\',\''+m.id+'\',function(){renderMeds();renderHoy();})">✕</button></div>';
+  }).join('');
+}
+function archivarCuadroModal() {
+  if (!DB.meds.length) { alert('No hay medicamentos activos para archivar.'); return; }
+  var diag = prompt('Nombre o diagnóstico del cuadro a archivar:', 'Cuadro respiratorio / fiebre');
+  if (!diag) return;
+  var resumenMeds = DB.meds.map(function(m){ return m.nombre+' '+m.dosis+' c/'+m.cadaHs+'hs ('+m.dias+'d)'; }).join(' · ');
+  var obs = prompt('Qué le funcionó mejor o nota para el futuro (opcional):', '') || '';
+  DB.cuadros.unshift({ id:'c'+Date.now(), fecha:hoyLocal(), diag:diag, notas:resumenMeds+(obs?' | '+obs:''), link:'' });
+  if (confirm('¿Limpiar la lista de recetas activas ahora?')) DB.meds = [];
+  guardar(true); renderMeds(); renderCuadros(); renderHoy();
+}
+
+// CUADROS HISTÓRICOS
+function agregarCuadro() {
+  var diag = document.getElementById('cDiag').value.trim(); if(!diag){ alert('Poné el diagnóstico o nombre.'); return; }
+  DB.cuadros.unshift({id:'c'+Date.now(), fecha:document.getElementById('cFecha').value||hoyLocal(), diag:diag, notas:document.getElementById('cNotas').value.trim(), link:document.getElementById('cLink').value.trim()});
+  document.getElementById('cDiag').value=''; document.getElementById('cNotas').value=''; document.getElementById('cLink').value='';
+  guardar(true); renderCuadros();
+}
+function renderCuadros() {
+  var c = document.getElementById('listaCuadros');
+  c.innerHTML = DB.cuadros.length ? DB.cuadros.map(function(x){
+    return '<div class="item"><div><strong>'+fmtF(x.fecha)+' — '+esc(x.diag)+'</strong><small>'+esc(x.notas)+'</small>' +
+      (x.link?'<a href="'+esc(x.link)+'" target="_blank">Ver receta en Drive ↗</a>':'') +
+      '</div><button class="btn-sm" onclick="borrarArr(\'cuadros\',\''+x.id+'\',renderCuadros)">✕</button></div>';
+  }).join('') : '<p style="font-size:12px;color:var(--muted);">Todavía no archivaste cuadros.</p>';
+}
+
+// BOTIQUÍN
+function agregarBotiquin() {
+  var nom = document.getElementById('bNombre').value.trim(); if(!nom){ alert('Escribí el medicamento.'); return; }
+  DB.botiquin.push({id:'b'+Date.now(), nombre:nom, conc:document.getElementById('bConc').value.trim(), vto:document.getElementById('bVto').value, est:document.getElementById('bEst').value, nota:document.getElementById('bNota').value.trim()});
+  document.getElementById('bNombre').value=''; document.getElementById('bConc').value=''; document.getElementById('bNota').value='';
+  guardar(true); renderBotiquin(); renderAlertas();
+}
+function renderBotiquin() {
+  var c = document.getElementById('listaBotiquin');
+  var mesHoy = hoyLocal().slice(0,7);
+  c.innerHTML = DB.botiquin.length ? DB.botiquin.map(function(b){
+    var bCls='b-ok', bTxt='OK';
+    if(b.vto && b.vto<=mesHoy){ bCls='b-err'; bTxt='VENCE / VENCIDO'; }
+    else if(b.est==='poco'){ bCls='b-warn'; bTxt='REPONER'; }
+    else if(b.est==='revisar'){ bCls='b-warn'; bTxt='REVISAR ETIQUETA'; }
+    return '<div class="item"><div><strong>'+esc(b.nombre)+(b.conc?' ('+esc(b.conc)+')':'')+'</strong>' +
+      '<small>Vto: '+esc(b.vto||'Sin dato')+(b.nota?' · '+esc(b.nota):'')+'</small>' +
+      '<span class="badge '+bCls+'">'+bTxt+'</span></div>' +
+      '<button class="btn-sm" onclick="borrarArr(\'botiquin\',\''+b.id+'\',function(){renderBotiquin();renderAlertas();})">✕</button></div>';
+  }).join('') : '<p style="font-size:12px;color:var(--muted);">Agregá acá los frascos que tenés en casa.</p>';
+}
+
+// FICHA & PERFIL
+function pintarPerfil() {
+  var p = DB.perfil;
+  document.getElementById('pNombre').value=p.nombre; document.getElementById('pDni').value=p.dni;
+  document.getElementById('pFnac').value=p.fnac; document.getElementById('pPeso').value=p.peso;
+  document.getElementById('pGrupo').value=p.grupo; document.getElementById('pRopa').value=p.ropa;
+  document.getElementById('pCalz').value=p.calz; document.getElementById('pObra').value=p.obra;
+  document.getElementById('pPed').value=p.ped; document.getElementById('pAler').value=p.aler;
+  document.getElementById('pAnt').value=p.ant;
+}
+function guardarPerfil() {
+  DB.perfil = {
+    nombre:document.getElementById('pNombre').value.trim(), dni:document.getElementById('pDni').value.trim(),
+    fnac:document.getElementById('pFnac').value, peso:document.getElementById('pPeso').value.trim(),
+    grupo:document.getElementById('pGrupo').value.trim(), ropa:document.getElementById('pRopa').value.trim(),
+    calz:document.getElementById('pCalz').value.trim(), obra:document.getElementById('pObra').value.trim(),
+    ped:document.getElementById('pPed').value.trim(), aler:document.getElementById('pAler').value.trim(),
+    ant:document.getElementById('pAnt').value.trim()
+  };
+  guardar(true);
+}
+function agregarPeso() {
+  var kg = document.getElementById('wKg').value.trim(); if(!kg) return;
+  var f = document.getElementById('wFecha').value || hoyLocal();
+  DB.pesos.unshift({id:'w'+Date.now(), fecha:f, kg:kg});
+  DB.perfil.peso = kg; document.getElementById('pPeso').value = kg; document.getElementById('calcPeso').value = kg;
+  document.getElementById('wKg').value='';
+  guardar(true); renderPesos();
+}
+function renderPesos() {
+  var c = document.getElementById('listaPesos');
+  c.innerHTML = DB.pesos.length ? DB.pesos.map(function(w){
+    return '<div class="item"><div><strong>'+esc(w.kg)+' kg</strong><small>'+fmtF(w.fecha)+'</small></div><button class="btn-sm" onclick="borrarArr(\'pesos\',\''+w.id+'\',renderPesos)">✕</button></div>';
+  }).join('') : '<p style="font-size:12px;color:var(--muted);">Sin historial de pesos todavía.</p>';
+}
+
+// VACUNAS
+function agregarVacuna() {
+  var nom = document.getElementById('vNombre').value.trim(); if(!nom) return;
+  DB.vacunas.push({id:'v'+Date.now(), nombre:nom, est:document.getElementById('vEst').value, fecha:document.getElementById('vFecha').value.trim(), nota:document.getElementById('vNota').value.trim()});
+  document.getElementById('vNombre').value=''; document.getElementById('vFecha').value=''; document.getElementById('vNota').value='';
+  guardar(true); renderVacunas();
+}
+function cargarVacunas11() {
+  var base = [
+    'Triple Bacteriana Acelular (refuerzo 11 años)',
+    'Meningococo (refuerzo 11 años)',
+    'VPH (esquema 11 años)'
+  ];
+  base.forEach(function(n, i){
+    if(!DB.vacunas.some(function(v){ return v.nombre===n; })) DB.vacunas.push({id:'v11_'+i, nombre:n, est:'pend', fecha:'11 años', nota:'Calendario Nacional AR'});
+  });
+  guardar(true); renderVacunas();
+}
+function toggleVacuna(id){
+  var v = DB.vacunas.find(function(x){return x.id===id;}); if(!v) return;
+  v.est = v.est==='ok'?'pend':'ok'; guardar(true); renderVacunas();
+}
+function renderVacunas() {
+  var c = document.getElementById('listaVacunas');
+  c.innerHTML = DB.vacunas.length ? DB.vacunas.map(function(v){
+    return '<div class="item"><div><strong>'+esc(v.nombre)+'</strong><small>'+esc(v.fecha)+(v.nota?' · '+esc(v.nota):'')+'</small>' +
+      '<span class="badge '+(v.est==='ok'?'b-ok':'b-warn')+'" style="cursor:pointer;" onclick="toggleVacuna(\''+v.id+'\')">'+(v.est==='ok'?'APLICADA ✓':'PENDIENTE (tocar si aplicó)')+'</span></div>' +
+      '<button class="btn-sm" onclick="borrarArr(\'vacunas\',\''+v.id+'\',renderVacunas)">✕</button></div>';
+  }).join('') : '<p style="font-size:12px;color:var(--muted);">Sin vacunas anotadas. Tocá «+ Recordatorio 11 años» para sumar las próximas.</p>';
+}
+
+// AUH
+function agregarAuh() {
+  var anio = document.getElementById('aAnio').value.trim(); if(!anio) return;
+  DB.auh.unshift({
+    id:'a'+Date.now(), anio:anio, fecha:document.getElementById('aFecha').value,
+    salud:document.getElementById('aSalud').checked, esc:document.getElementById('aEsc').checked,
+    pres:document.getElementById('aPres').checked, cob:document.getElementById('aCob').checked,
+    nota:document.getElementById('aNota').value.trim(), link:document.getElementById('aLink').value.trim()
+  });
+  document.getElementById('aNota').value=''; document.getElementById('aLink').value='';
+  guardar(true); renderAuh();
+}
+function renderAuh() {
+  var c = document.getElementById('listaAuh');
+  c.innerHTML = DB.auh.length ? DB.auh.map(function(a){
+    var tags = (a.salud?'<span class="badge b-ok">Salud ✓</span> ':'') + (a.esc?'<span class="badge b-ok">Escuela ✓</span> ':'') +
+      (a.pres?'<span class="badge b-info">Presentada ✓</span> ':'<span class="badge b-warn">Falta presentar</span> ') +
+      (a.cob?'<span class="badge b-ok">Cobrada ✓</span>':'');
+    return '<div class="item"><div><strong>Libreta AUH '+esc(a.anio)+(a.fecha?' ('+fmtF(a.fecha)+')':'')+'</strong><div>'+tags+'</div>' +
+      (a.nota?'<small>'+esc(a.nota)+'</small>':'') + (a.link?'<a href="'+esc(a.link)+'" target="_blank">Ver comprobante ↗</a>':'') +
+      '</div><button class="btn-sm" onclick="borrarArr(\'auh\',\''+a.id+'\',renderAuh)">✕</button></div>';
+  }).join('') : '<p style="font-size:12px;color:var(--muted);">Sin años cargados todavía.</p>';
+}
+
+// ESCUELA
+function agregarNotaEsc() {
+  var mat = document.getElementById('eMat').value.trim(); var nota = document.getElementById('eNota').value.trim();
+  if(!mat && !nota) return;
+  DB.escuela.notas.unshift({id:'en'+Date.now(), grado:document.getElementById('eGrado').value.trim(), per:document.getElementById('ePer').value.trim(), mat:mat, nota:nota});
+  document.getElementById('eMat').value=''; document.getElementById('eNota').value='';
+  guardar(true); renderEscuela();
+}
+function agregarLinkLibreta() {
+  var nom=document.getElementById('elNom').value.trim(), url=document.getElementById('elUrl').value.trim();
+  if(!nom || !url) return;
+  DB.escuela.libretaLinks.unshift({id:'el'+Date.now(), nom:nom, url:url});
+  document.getElementById('elNom').value=''; document.getElementById('elUrl').value='';
+  guardar(true); renderEscuela();
+}
+function agregarConducta() {
+  var txt=document.getElementById('coTxt').value.trim(); if(!txt) return;
+  DB.escuela.conducta.unshift({id:'co'+Date.now(), fecha:document.getElementById('coFecha').value||hoyLocal(), txt:txt});
+  document.getElementById('coTxt').value='';
+  guardar(true); renderEscuela();
+}
+function renderEscuela() {
+  document.getElementById('listaNotasEsc').innerHTML = DB.escuela.notas.length ? DB.escuela.notas.map(function(n){
+    return '<div class="item"><div><strong>'+esc(n.grado)+' · '+esc(n.per)+' — '+esc(n.mat)+'</strong><small>Nota / Concepto: <b>'+esc(n.nota)+'</b></small></div><button class="btn-sm" onclick="borrarEsc(\'notas\',\''+n.id+'\')">✕</button></div>';
+  }).join('') : '<p style="font-size:12px;color:var(--muted);">Sin notas cargadas.</p>';
+  document.getElementById('listaLibretaLinks').innerHTML = DB.escuela.libretaLinks.length ? DB.escuela.libretaLinks.map(function(l){
+    return '<div class="item"><div><strong>'+esc(l.nom)+'</strong><a href="'+esc(l.url)+'" target="_blank">Abrir libreta en Drive ↗</a></div><button class="btn-sm" onclick="borrarEsc(\'libretaLinks\',\''+l.id+'\')">✕</button></div>';
+  }).join('') : '<p style="font-size:12px;color:var(--muted);">Subí foto/PDF de la libreta a tu Drive y guardá el link acá.</p>';
+  document.getElementById('listaConducta').innerHTML = DB.escuela.conducta.length ? DB.escuela.conducta.map(function(c){
+    return '<div class="item"><div><strong>'+fmtF(c.fecha)+'</strong><small>'+esc(c.txt)+'</small></div><button class="btn-sm" onclick="borrarEsc(\'conducta\',\''+c.id+'\')">✕</button></div>';
+  }).join('') : '<p style="font-size:12px;color:var(--muted);">Sin observaciones todavía.</p>';
+}
+function borrarEsc(sub, id){ DB.escuela[sub] = DB.escuela[sub].filter(function(x){return x.id!==id;}); guardar(true); renderEscuela(); }
+
+// TURNOS & DOCS
+function agregarTurno() {
+  var tit=document.getElementById('tTit').value.trim(), fh=document.getElementById('tFh').value; if(!tit||!fh) return;
+  DB.turnos.push({id:'t'+Date.now(), fh:fh, tit:tit, lugar:document.getElementById('tLugar').value.trim()});
+  DB.turnos.sort(function(a,b){ return a.fh.localeCompare(b.fh); });
+  document.getElementById('tTit').value=''; document.getElementById('tLugar').value='';
+  guardar(true); renderTurnos(); renderAlertas();
+}
+function renderTurnos() {
+  document.getElementById('listaTurnos').innerHTML = DB.turnos.length ? DB.turnos.map(function(t){
+    return '<div class="item"><div><strong>'+esc(t.fh.replace('T',' · '))+' — '+esc(t.tit)+'</strong><small>'+esc(t.lugar)+'</small></div><button class="btn-sm" onclick="borrarArr(\'turnos\',\''+t.id+'\',function(){renderTurnos();renderAlertas();})">✕</button></div>';
+  }).join('') : '<p style="font-size:12px;color:var(--muted);">Sin turnos agendados.</p>';
+}
+function agregarDoc() {
+  var nom=document.getElementById('dNom').value.trim(), url=document.getElementById('dUrl').value.trim(); if(!nom||!url) return;
+  DB.docs.unshift({id:'d'+Date.now(), nom:nom, url:url});
+  document.getElementById('dNom').value=''; document.getElementById('dUrl').value='';
+  guardar(true); renderDocs();
+}
+function renderDocs() {
+  document.getElementById('listaDocs').innerHTML = DB.docs.length ? DB.docs.map(function(d){
+    return '<div class="item"><div><strong>'+esc(d.nom)+'</strong><a href="'+esc(d.url)+'" target="_blank">Abrir en Drive ↗</a></div><button class="btn-sm" onclick="borrarArr(\'docs\',\''+d.id+'\',renderDocs)">✕</button></div>';
+  }).join('') : '<p style="font-size:12px;color:var(--muted);">Guardá links de DNI, recetas, estudios o carnet.</p>';
+}
+
+function borrarArr(key, id, cb){ DB[key] = DB[key].filter(function(x){return x.id!==id;}); guardar(true); cb(); }
+function renderTodoFicha(){ pintarPerfil(); renderPesos(); renderVacunas(); renderAuh(); renderEscuela(); renderTurnos(); renderDocs(); }
+
+// COPIAR RESÚMENES
+function copiarDatosBasicos() {
+  var p=DB.perfil, txt = ['*DATOS — '+(p.nombre||'-')+'*', p.dni?'DNI: '+p.dni:'', p.fnac?'Nac.: '+fmtF(p.fnac):'', p.peso?'Peso: '+p.peso+' kg':'', p.grupo?'Grupo: '+p.grupo:'', p.aler?'Alergias: '+p.aler:'', p.obra?'Obra/CAPS: '+p.obra:'', p.ropa||p.calz?'Talles: Ropa '+(p.ropa||'-')+' / Calzado '+(p.calz||'-'):''].filter(Boolean).join('\n');
+  navigator.clipboard.writeText(txt).then(function(){ alert('✓ Datos copiados.'); });
+}
+function copiarResumenMedico() {
+  var p=DB.perfil, lines=['*RESUMEN MÉDICO — '+(p.nombre||'-')+'*'];
+  if(p.dni) lines.push('DNI: '+p.dni);
+  if(p.peso) lines.push('Peso: '+p.peso+' kg');
+  if(p.aler) lines.push('Alergias: '+p.aler);
+  if(p.ant) lines.push('Antecedentes: '+p.ant);
+  if(DB.meds.length){ lines.push('\n*Medicación activa:*'); DB.meds.forEach(function(m){ lines.push('• '+m.nombre+' '+m.dosis+' c/'+m.cadaHs+'hs ('+m.dias+'d desde '+m.fechaInicio+')'); }); }
+  if(DB.logs.length){ lines.push('\n*Últimos registros:*'); DB.logs.slice(0,12).forEach(function(l){ lines.push('• '+l.fh.replace('T',' ')+(l.temp?' ['+l.temp+'°C]':'')+': '+l.nota); }); }
+  navigator.clipboard.writeText(lines.join('\n')).then(function(){ alert('✓ Resumen médico copiado.'); });
+}
+
+// DRIVE SYNC + JSON
 function guardarConfigSync(subirYa) {
   SYNC.url = document.getElementById('syncUrl').value.trim();
   SYNC.pass = document.getElementById('syncPass').value;
-  try { localStorage.setItem(SYNC_KEY, JSON.stringify(SYNC)); } catch (e) {}
+  try { localStorage.setItem(SYNC_KEY, JSON.stringify(SYNC)); } catch(e){}
   if (subirYa && SYNC.url && SYNC.pass) subirADrive();
-  else setPill(SYNC.url ? 'Drive listo' : 'Solo local', '');
+  else setPill(SYNC.url?'Drive listo':'Solo local', SYNC.url?'ok':'');
 }
 function subirADrive() {
-  if (!SYNC.url || !SYNC.pass) return;
-  setPill('Subiendo…', '');
-  fetch(SYNC.url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ fn: 'guardar', pass: SYNC.pass, payload: JSON.stringify(DB) })
-  })
-  .then(function(r) { return r.json(); })
-  .then(function(res) {
-    if (res.exito) {
-      setPill('Drive OK ✓', 'ok');
-      document.getElementById('syncMsg').textContent = '✓ Guardado en Drive: ' + res.actualizado;
-    } else {
-      setPill('Error Drive', 'err');
-      document.getElementById('syncMsg').textContent = '⚠️ ' + res.error;
-    }
-  })
-  .catch(function() { setPill('Sin red', 'err'); });
+  if(!SYNC.url || !SYNC.pass) return;
+  setPill('Subiendo…','');
+  fetch(SYNC.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'guardar',pass:SYNC.pass,payload:JSON.stringify(DB)})})
+    .then(function(r){return r.json();})
+    .then(function(res){
+      if(res.exito){ setPill('Drive OK ✓','ok'); document.getElementById('syncMsg').textContent='✓ Guardado: '+res.actualizado; }
+      else { setPill('Error','err'); document.getElementById('syncMsg').textContent='⚠️ '+res.error; }
+    }).catch(function(){ setPill('Sin red','err'); });
 }
 function traerDeDrive() {
   SYNC.url = document.getElementById('syncUrl').value.trim();
   SYNC.pass = document.getElementById('syncPass').value;
-  if (!SYNC.url || !SYNC.pass) { alert('Completá la URL y la clave primero.'); return; }
+  if(!SYNC.url || !SYNC.pass){ alert('Completá URL y clave.'); return; }
   guardarConfigSync(false);
-  setPill('Bajando…', '');
-  fetch(SYNC.url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ fn: 'leer', pass: SYNC.pass })
-  })
-  .then(function(r) { return r.json(); })
-  .then(function(res) {
-    if (!res.exito) { setPill('Error', 'err'); document.getElementById('syncMsg').textContent = '⚠️ ' + res.error; return; }
-    if (!res.payload) { document.getElementById('syncMsg').textContent = 'La hoja de Drive todavía está vacía.'; return; }
-    DB = JSON.parse(res.payload);
-    guardarLocal(false);
-    pintarPerfil(); renderHoy(); renderMeds(); renderLogs();
-    setPill('Sincronizado ✓', 'ok');
-    document.getElementById('syncMsg').textContent = '✓ Datos traídos de Drive (' + res.actualizado + ').';
-  })
-  .catch(function() { setPill('Sin red', 'err'); });
+  setPill('Bajando…','');
+  fetch(SYNC.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'leer',pass:SYNC.pass})})
+    .then(function(r){return r.json();})
+    .then(function(res){
+      if(!res.exito){ setPill('Error','err'); document.getElementById('syncMsg').textContent='⚠️ '+res.error; return; }
+      if(!res.payload){ document.getElementById('syncMsg').textContent='La hoja está vacía.'; return; }
+      DB = JSON.parse(res.payload); asegurarEstructura(); guardar(false);
+      refrescarTodo();
+      setPill('Sincronizado ✓','ok'); document.getElementById('syncMsg').textContent='✓ Datos traídos ('+res.actualizado+').';
+    }).catch(function(){ setPill('Sin red','err'); });
 }
-function bajarJson() {
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' }));
-  a.download = 'respaldo-salud-' + hoyLocal() + '.json';
-  a.click();
+function bajarJson(){
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,2)],{type:'application/json'}));
+  a.download='respaldo-agenda-'+hoyLocal()+'.json'; a.click();
 }
-function restaurarJson(file) {
-  if (!file) return;
-  var r = new FileReader();
-  r.onload = function(e) {
-    try {
-      DB = JSON.parse(String(e.target.result || '{}'));
-      guardarLocal(true);
-      pintarPerfil(); renderHoy(); renderMeds(); renderLogs();
-      alert('✓ Respaldo restaurado.');
-    } catch (err) { alert('Archivo inválido.'); }
-  };
-  r.readAsText(file, 'UTF-8');
+function restaurarJson(f){
+  if(!f) return; var r=new FileReader();
+  r.onload=function(e){ try{ DB=JSON.parse(String(e.target.result||'{}')); asegurarEstructura(); guardar(true); refrescarTodo(); alert('✓ Restaurado.'); }catch(err){ alert('Archivo inválido.'); } };
+  r.readAsText(f,'UTF-8');
 }
-function borrarTodoLocal() {
-  if (!confirm('¿Borrar todos los datos guardados en este dispositivo? (Si tenés respaldo en Drive no se borra allí).')) return;
-  localStorage.removeItem(STORE_KEY);
-  location.reload();
+function borrarTodoLocal(){
+  if(!confirm('¿Vaciar los datos locales de este dispositivo? (No borra tu respaldo en Drive).')) return;
+  localStorage.removeItem(STORE_KEY); location.reload();
 }
-function imprimirA4() {
-  var html = '<h1>Ficha de Salud — ' + esc(DB.perfil.nombre || 'Paciente') + '</h1>' +
-    '<p><strong>Peso actual:</strong> ' + esc(DB.perfil.peso || '—') + ' kg &nbsp;|&nbsp; <strong>Antecedentes:</strong> ' + esc(DB.perfil.ant || '—') + '</p>' +
-    '<h2>Medicación Activa</h2><table><tr><th>Medicamento</th><th>Dosis</th><th>Frecuencia</th><th>Desde / Días</th><th>Notas</th></tr>' +
-    DB.meds.map(function(m) {
-      return '<tr><td>' + esc(m.nombre) + '</td><td>' + esc(m.dosis) + '</td><td>c/' + m.cadaHs + ' hs (ini ' + esc(m.inicioHora) + ')</td><td>' + esc(m.fechaInicio) + ' (' + m.dias + ' d)</td><td>' + esc(m.nota || '') + '</td></tr>';
-    }).join('') + '</table>' +
-    '<h2>Registro de Fiebre y Evolución</h2><table><tr><th>Fecha / Hora</th><th>Temp.</th><th>Notas / Síntomas</th></tr>' +
-    (DB.logs.length ? DB.logs.map(function(l) {
-      return '<tr><td>' + esc(l.fh.replace('T', ' ')) + '</td><td>' + esc(l.temp ? l.temp + ' °C' : '') + '</td><td>' + esc(l.nota) + '</td></tr>';
-    }).join('') : '<tr><td colspan="3" style="height:24mm;">&nbsp;</td></tr>') + '</table>';
+
+// IMPRIMIR 3 FORMATOS A4 B&N
+function imprimir(modo) {
+  var p = DB.perfil, html = '';
+  if (modo === 'horarios') {
+    var ini = DB.meds.length ? DB.meds[0].fechaInicio : hoyLocal();
+    var dias = [0,1,2,3,4].map(function(i){ return sumarDias(ini, i); });
+    var filas = [];
+    DB.meds.forEach(function(m){
+      horasDelDia(m.inicioHora, m.cadaHs).forEach(function(h){ filas.push({h:h, m:m}); });
+    });
+    filas.sort(function(a,b){ return a.h.localeCompare(b.h); });
+    html = '<h1>Planilla de Horarios — '+esc(p.nombre||'Paciente')+'</h1>' +
+      '<div class="p-box"><strong>Peso:</strong> '+esc(p.peso||'—')+' kg &nbsp;|&nbsp; <strong>Emergencias:</strong> 107 · <strong>Salud Escucha:</strong> 0800 4444 999</div>' +
+      '<table><tr><th style="width:11%;">Hora</th><th style="width:39%;">Medicamento y dosis</th>' +
+      dias.map(function(d){ return '<th style="text-align:center;">'+fmtF(d)+'</th>'; }).join('') + '</tr>' +
+      (filas.length ? filas.map(function(f){
+        return '<tr><td style="text-align:center;font-weight:700;">'+esc(f.h)+'</td><td><strong>'+esc(f.m.nombre)+' · '+esc(f.m.dosis)+'</strong><br><small>'+esc(f.m.nota||'')+'</small></td>' +
+          dias.map(function(d){ var mk=DB.checks[d+'|'+f.m.id+'|'+f.h]; return '<td class="p-chk">'+(mk?'☑':'☐')+'</td>'; }).join('') + '</tr>';
+      }).join('') : '<tr><td colspan="7" style="text-align:center;padding:8mm;">Sin medicamentos activos.</td></tr>') +
+      '</table><h2>Registro Rápido de Fiebre y Evolución</h2><table><tr><th>Fecha / Hora</th><th>Temp.</th><th>Síntomas / Notas</th></tr>' +
+      '<tr><td style="height:8mm;"></td><td></td><td></td></tr><tr><td style="height:8mm;"></td><td></td><td></td></tr><tr><td style="height:8mm;"></td><td></td><td></td></tr><tr><td style="height:8mm;"></td><td></td><td></td></tr></table>';
+  } else if (modo === 'ficha') {
+    html = '<h1>Ficha Médica y Administrativa — '+esc(p.nombre||'Paciente')+'</h1>' +
+      '<div class="p-grid">' +
+        '<div class="p-box"><strong>DNI:</strong> '+esc(p.dni||'—')+'<br><strong>Nacimiento:</strong> '+esc(fmtF(p.fnac)||'—')+'<br><strong>Grupo sang.:</strong> '+esc(p.grupo||'—')+'</div>' +
+        '<div class="p-box"><strong>Peso actual:</strong> '+esc(p.peso||'—')+' kg<br><strong>Obra/CAPS:</strong> '+esc(p.obra||'—')+'<br><strong>Pediatra:</strong> '+esc(p.ped||'—')+'</div>' +
+      '</div>' +
+      '<div class="p-box"><strong>Alergias:</strong> '+esc(p.aler||'Ninguna registrada')+'<br><strong>Antecedentes:</strong> '+esc(p.ant||'—')+'<br><strong>Talles:</strong> Ropa '+esc(p.ropa||'—')+' · Calzado '+esc(p.calz||'—')+'</div>' +
+      '<h2>Vacunas</h2><table><tr><th>Vacuna</th><th>Fecha / Edad</th><th>Estado</th><th>Nota</th></tr>' +
+      (DB.vacunas.length ? DB.vacunas.map(function(v){ return '<tr><td>'+esc(v.nombre)+'</td><td>'+esc(v.fecha)+'</td><td>'+(v.est==='ok'?'Aplicada':'Pendiente')+'</td><td>'+esc(v.nota)+'</td></tr>'; }).join('') : '<tr><td colspan="4">Sin registros</td></tr>') + '</table>' +
+      '<h2>Libreta AUH</h2><table><tr><th>Año</th><th>Fecha pres.</th><th>Estado</th><th>Trámite / Nota</th></tr>' +
+      (DB.auh.length ? DB.auh.map(function(a){ return '<tr><td>'+esc(a.anio)+'</td><td>'+esc(fmtF(a.fecha)||'—')+'</td><td>'+(a.salud?'Salud ✓ ':'')+(a.esc?'Esc ✓ ':'')+(a.pres?'Pres ✓ ':'')+(a.cob?'Cob ✓':'')+'</td><td>'+esc(a.nota)+'</td></tr>'; }).join('') : '<tr><td colspan="4">Sin registros</td></tr>') + '</table>';
+  } else {
+    html = '<h1>Historial Médico y Escolar — '+esc(p.nombre||'Paciente')+'</h1>' +
+      '<h2>Cuadros Archivados</h2><table><tr><th>Fecha</th><th>Diagnóstico</th><th>Notas / Qué funcionó</th></tr>' +
+      (DB.cuadros.length ? DB.cuadros.map(function(c){ return '<tr><td>'+fmtF(c.fecha)+'</td><td>'+esc(c.diag)+'</td><td>'+esc(c.notas)+'</td></tr>'; }).join('') : '<tr><td colspan="3">Sin cuadros archivados</td></tr>') + '</table>' +
+      '<h2>Registros de Fiebre y Síntomas</h2><table><tr><th>Fecha / Hora</th><th>Temp.</th><th>Detalle</th></tr>' +
+      (DB.logs.length ? DB.logs.map(function(l){ return '<tr><td>'+esc(l.fh.replace('T',' '))+'</td><td>'+esc(l.temp?l.temp+'°C':'')+'</td><td>'+esc(l.nota)+'</td></tr>'; }).join('') : '<tr><td colspan="3">Sin registros</td></tr>') + '</table>' +
+      '<h2>Libreta Escolar (Notas)</h2><table><tr><th>Grado</th><th>Período</th><th>Materia</th><th>Nota</th></tr>' +
+      (DB.escuela.notas.length ? DB.escuela.notas.map(function(n){ return '<tr><td>'+esc(n.grado)+'</td><td>'+esc(n.per)+'</td><td>'+esc(n.mat)+'</td><td>'+esc(n.nota)+'</td></tr>'; }).join('') : '<tr><td colspan="4">Sin notas</td></tr>') + '</table>' +
+      '<h2>Observaciones / Conducta</h2><table><tr><th>Fecha</th><th>Observación</th></tr>' +
+      (DB.escuela.conducta.length ? DB.escuela.conducta.map(function(c){ return '<tr><td>'+fmtF(c.fecha)+'</td><td>'+esc(c.txt)+'</td></tr>'; }).join('') : '<tr><td colspan="2">Sin observaciones</td></tr>') + '</table>';
+  }
   document.getElementById('printArea').innerHTML = html;
   window.print();
 }
 
-// Arranque
-cargarLocal();
+function refrescarTodo() {
+  renderAlertas(); renderHoy(); renderCal(); renderMeds(); renderCuadros(); renderBotiquin(); renderTodoFicha();
+  document.getElementById('calcPeso').value = DB.perfil.peso || '';
+  calcularDosis();
+}
+
+cargar();
 document.getElementById('mFecha').value = hoyLocal();
+document.getElementById('cFecha').value = hoyLocal();
+document.getElementById('wFecha').value = hoyLocal();
+document.getElementById('aFecha').value = hoyLocal();
+document.getElementById('coFecha').value = hoyLocal();
 document.getElementById('lFecha').value = ahoraLocalDT();
+document.getElementById('tFh').value = ahoraLocalDT();
 document.getElementById('syncUrl').value = SYNC.url || '';
 document.getElementById('syncPass').value = SYNC.pass || '';
 if (SYNC.url && SYNC.pass) setPill('Drive listo', 'ok');
-pintarPerfil();
-renderHoy();
-renderMeds();
-renderLogs();
+refrescarTodo();
 </script>
 </body>
 </html>
