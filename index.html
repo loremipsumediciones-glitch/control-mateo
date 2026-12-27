@@ -8,7 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Agenda">
 <title>Agenda Personal y Salud</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101216'/%3E%3Cpath d='M26 14h12v12h12v12H38v12H26V38H14V26h12z' fill='%23C85A38'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <style>
   @page { size: A4 portrait; margin: 0; }
   :root {
@@ -91,7 +93,6 @@
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 
-  /* Tomas Hoy */
   .dose {
     display: flex; align-items: center; gap: 11px; background: var(--card);
     border: 1px solid var(--line); border-radius: 11px; padding: 11px 12px;
@@ -114,7 +115,6 @@
   }
   .dose.done .dose-c { background: var(--ok); border-color: var(--ok); color: #052e16; font-weight: 900; }
 
-  /* Lista genérica */
   .item {
     border: 1px solid var(--line); background: var(--input); border-radius: 8px;
     padding: 9px 11px; margin-bottom: 7px; display: flex; justify-content: space-between;
@@ -132,7 +132,6 @@
   .b-err { background: rgba(239,68,68,.18); color: #fca5a5; }
   .b-info { background: rgba(96,165,250,.16); color: #93c5fd; }
 
-  /* Mini Calendario */
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
   .cal-dow { font-size: 10px; color: var(--muted); font-family: monospace; padding: 4px 0; }
   .cal-day {
@@ -149,7 +148,6 @@
   .d-m { background: var(--ok); }
   .d-n { background: var(--info); }
 
-  /* Calculadora */
   .calc-res {
     background: var(--input); border: 1px solid var(--acc); border-radius: 10px;
     padding: 12px; margin-top: 8px;
@@ -179,7 +177,6 @@
   .nav-btn .ico { font-size: 17px; line-height: 1; }
   .nav-btn.active { color: var(--acc); }
 
-  /* Impresión A4 B&N económica con margen izquierdo p/ anillar */
   #printArea { display: none; }
   @media print {
     body { background: #fff; color: #111; padding: 0; }
@@ -210,9 +207,7 @@
 
   <div id="homeAlerts"></div>
 
-  <!-- ============================================================
-       1. TAB HOY
-       ============================================================ -->
+  <!-- 1. TAB HOY -->
   <section class="tab active" id="tab-hoy">
     <div class="date-bar">
       <button class="btn-sm" onclick="moverDia(-1)">←</button>
@@ -229,9 +224,7 @@
     <div id="listaHoy"></div>
   </section>
 
-  <!-- ============================================================
-       2. TAB CALENDARIO + REGISTRO FIEBRE
-       ============================================================ -->
+  <!-- 2. TAB CALENDARIO + REGISTRO FIEBRE -->
   <section class="tab" id="tab-cal">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -267,9 +260,7 @@
     </div>
   </section>
 
-  <!-- ============================================================
-       3. TAB CALC + RECETAS + HISTÓRICO + BOTIQUÍN
-       ============================================================ -->
+  <!-- 3. TAB CALC + RECETAS + HISTÓRICO + BOTIQUÍN -->
   <section class="tab" id="tab-calc">
     <div class="sub-nav">
       <button class="chip active" onclick="verSub('calc','dosis',this)">Calculadora</button>
@@ -278,7 +269,6 @@
       <button class="chip" onclick="verSub('calc','botiquin',this)">Botiquín</button>
     </div>
 
-    <!-- Sub: Calculadora por peso -->
     <div class="subtab active" id="sub-calc-dosis">
       <div class="card">
         <h2>Calculadora orientativa por peso</h2>
@@ -305,7 +295,6 @@
       </div>
     </div>
 
-    <!-- Sub: Recetas activas -->
     <div class="subtab" id="sub-calc-recetas">
       <div class="card">
         <h2>Agregar medicamento al esquema</h2>
@@ -339,7 +328,6 @@
       </div>
     </div>
 
-    <!-- Sub: Historial de cuadros cerrados -->
     <div class="subtab" id="sub-calc-cuadros">
       <div class="card">
         <h2>Guardar cuadro en historial</h2>
@@ -357,7 +345,6 @@
       </div>
     </div>
 
-    <!-- Sub: Botiquín y vencimientos -->
     <div class="subtab" id="sub-calc-botiquin">
       <div class="card">
         <h2>Agregar frasco al botiquín</h2>
@@ -385,9 +372,7 @@
     </div>
   </section>
 
-  <!-- ============================================================
-       4. TAB FICHA (DATOS, VACUNAS, AUH, ESCUELA, TURNOS, LINKS)
-       ============================================================ -->
+  <!-- 4. TAB FICHA -->
   <section class="tab" id="tab-ficha">
     <div class="sub-nav">
       <button class="chip active" onclick="verSub('ficha','datos',this)">Datos</button>
@@ -398,7 +383,6 @@
       <button class="chip" onclick="verSub('ficha','docs',this)">Drive Docs</button>
     </div>
 
-    <!-- Sub: Datos y Pesos -->
     <div class="subtab active" id="sub-ficha-datos">
       <div class="card">
         <h2>Ficha personal y emergencia</h2>
@@ -438,7 +422,6 @@
       </div>
     </div>
 
-    <!-- Sub: Vacunas -->
     <div class="subtab" id="sub-ficha-vacunas">
       <div class="card">
         <h2>Control de vacunas</h2>
@@ -466,7 +449,6 @@
       </div>
     </div>
 
-    <!-- Sub: Libreta AUH -->
     <div class="subtab" id="sub-ficha-auh">
       <div class="card">
         <h2>Seguimiento Libreta AUH</h2>
@@ -490,7 +472,6 @@
       </div>
     </div>
 
-    <!-- Sub: Escuela (Libreta + Conducta) -->
     <div class="subtab" id="sub-ficha-escuela">
       <div class="card">
         <h2>Libreta escolar (notas y respaldo)</h2>
@@ -523,7 +504,6 @@
       </div>
     </div>
 
-    <!-- Sub: Turnos -->
     <div class="subtab" id="sub-ficha-turnos">
       <div class="card">
         <h2>Agendar turno / recordatorio</h2>
@@ -540,7 +520,6 @@
       </div>
     </div>
 
-    <!-- Sub: Docs en Drive -->
     <div class="subtab" id="sub-ficha-docs">
       <div class="card">
         <h2>Respaldo de documentos (Links de Drive)</h2>
@@ -555,9 +534,7 @@
     </div>
   </section>
 
-  <!-- ============================================================
-       5. TAB DRIVE & IMPRIMIR A4
-       ============================================================ -->
+  <!-- 5. TAB DRIVE & IMPRIMIR A4 -->
   <section class="tab" id="tab-drive">
     <div class="card">
       <h2>Respaldo automático en Google Drive</h2>
@@ -674,7 +651,6 @@ function irARegistroFiebre() {
   setTimeout(function(){ document.getElementById('boxLogForm').scrollIntoView({behavior:'smooth'}); }, 60);
 }
 
-// ALERTAS
 function renderAlertas() {
   var avisos = [];
   var hoy = hoyLocal();
@@ -693,7 +669,6 @@ function renderAlertas() {
     ? '<div class="alert-banner">' + avisos.map(function(a){ return '• ' + esc(a); }).join('<br>') + '</div>' : '';
 }
 
-// HOY
 function horasDelDia(ini, cada) {
   var ps = String(ini||'08:00').split(':');
   var base = (parseInt(ps[0],10)||0)*60 + (parseInt(ps[1],10)||0);
@@ -736,13 +711,12 @@ function toggleChk(k){
   guardar(true); renderHoy();
 }
 
-// CALENDARIO
 function moverMes(d){ calMes = new Date(calMes.getFullYear(), calMes.getMonth()+d, 1); renderCal(); }
 function renderCal() {
   var y = calMes.getFullYear(), m = calMes.getMonth();
   var meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   document.getElementById('lblMesCal').textContent = meses[m] + ' ' + y;
-  var firstDow = (new Date(y, m, 1).getDay() + 6) % 7; // L=0..D=6
+  var firstDow = (new Date(y, m, 1).getDay() + 6) % 7;
   var daysInMonth = new Date(y, m+1, 0).getDate();
   var hoy = hoyLocal();
 
@@ -799,7 +773,6 @@ function agregarLog() {
   guardar(true); renderCal();
 }
 
-// CALCULADORA POR PESO
 function calcularDosis() {
   var p = parseFloat(document.getElementById('calcPeso').value) || parseFloat(DB.perfil.peso) || 0;
   var m = document.getElementById('calcMed').value;
@@ -871,7 +844,6 @@ function calcularDosis() {
     (warn ? '<div class="calc-warn">⚠️ '+warn+'</div>' : '');
 }
 
-// RECETAS
 function agregarMed() {
   var nombre = document.getElementById('mNombre').value.trim();
   if(!nombre){ alert('Escribí el nombre del medicamento.'); return; }
@@ -908,7 +880,6 @@ function archivarCuadroModal() {
   guardar(true); renderMeds(); renderCuadros(); renderHoy();
 }
 
-// CUADROS HISTÓRICOS
 function agregarCuadro() {
   var diag = document.getElementById('cDiag').value.trim(); if(!diag){ alert('Poné el diagnóstico o nombre.'); return; }
   DB.cuadros.unshift({id:'c'+Date.now(), fecha:document.getElementById('cFecha').value||hoyLocal(), diag:diag, notas:document.getElementById('cNotas').value.trim(), link:document.getElementById('cLink').value.trim()});
@@ -924,7 +895,6 @@ function renderCuadros() {
   }).join('') : '<p style="font-size:12px;color:var(--muted);">Todavía no archivaste cuadros.</p>';
 }
 
-// BOTIQUÍN
 function agregarBotiquin() {
   var nom = document.getElementById('bNombre').value.trim(); if(!nom){ alert('Escribí el medicamento.'); return; }
   DB.botiquin.push({id:'b'+Date.now(), nombre:nom, conc:document.getElementById('bConc').value.trim(), vto:document.getElementById('bVto').value, est:document.getElementById('bEst').value, nota:document.getElementById('bNota').value.trim()});
@@ -946,7 +916,6 @@ function renderBotiquin() {
   }).join('') : '<p style="font-size:12px;color:var(--muted);">Agregá acá los frascos que tenés en casa.</p>';
 }
 
-// FICHA & PERFIL
 function pintarPerfil() {
   var p = DB.perfil;
   document.getElementById('pNombre').value=p.nombre; document.getElementById('pDni').value=p.dni;
@@ -982,7 +951,6 @@ function renderPesos() {
   }).join('') : '<p style="font-size:12px;color:var(--muted);">Sin historial de pesos todavía.</p>';
 }
 
-// VACUNAS
 function agregarVacuna() {
   var nom = document.getElementById('vNombre').value.trim(); if(!nom) return;
   DB.vacunas.push({id:'v'+Date.now(), nombre:nom, est:document.getElementById('vEst').value, fecha:document.getElementById('vFecha').value.trim(), nota:document.getElementById('vNota').value.trim()});
@@ -990,11 +958,7 @@ function agregarVacuna() {
   guardar(true); renderVacunas();
 }
 function cargarVacunas11() {
-  var base = [
-    'Triple Bacteriana Acelular (refuerzo 11 años)',
-    'Meningococo (refuerzo 11 años)',
-    'VPH (esquema 11 años)'
-  ];
+  var base = ['Triple Bacteriana Acelular (refuerzo 11 años)', 'Meningococo (refuerzo 11 años)', 'VPH (esquema 11 años)'];
   base.forEach(function(n, i){
     if(!DB.vacunas.some(function(v){ return v.nombre===n; })) DB.vacunas.push({id:'v11_'+i, nombre:n, est:'pend', fecha:'11 años', nota:'Calendario Nacional AR'});
   });
@@ -1013,7 +977,6 @@ function renderVacunas() {
   }).join('') : '<p style="font-size:12px;color:var(--muted);">Sin vacunas anotadas. Tocá «+ Recordatorio 11 años» para sumar las próximas.</p>';
 }
 
-// AUH
 function agregarAuh() {
   var anio = document.getElementById('aAnio').value.trim(); if(!anio) return;
   DB.auh.unshift({
@@ -1037,7 +1000,6 @@ function renderAuh() {
   }).join('') : '<p style="font-size:12px;color:var(--muted);">Sin años cargados todavía.</p>';
 }
 
-// ESCUELA
 function agregarNotaEsc() {
   var mat = document.getElementById('eMat').value.trim(); var nota = document.getElementById('eNota').value.trim();
   if(!mat && !nota) return;
@@ -1071,7 +1033,6 @@ function renderEscuela() {
 }
 function borrarEsc(sub, id){ DB.escuela[sub] = DB.escuela[sub].filter(function(x){return x.id!==id;}); guardar(true); renderEscuela(); }
 
-// TURNOS & DOCS
 function agregarTurno() {
   var tit=document.getElementById('tTit').value.trim(), fh=document.getElementById('tFh').value; if(!tit||!fh) return;
   DB.turnos.push({id:'t'+Date.now(), fh:fh, tit:tit, lugar:document.getElementById('tLugar').value.trim()});
@@ -1099,7 +1060,6 @@ function renderDocs() {
 function borrarArr(key, id, cb){ DB[key] = DB[key].filter(function(x){return x.id!==id;}); guardar(true); cb(); }
 function renderTodoFicha(){ pintarPerfil(); renderPesos(); renderVacunas(); renderAuh(); renderEscuela(); renderTurnos(); renderDocs(); }
 
-// COPIAR RESÚMENES
 function copiarDatosBasicos() {
   var p=DB.perfil, txt = ['*DATOS — '+(p.nombre||'-')+'*', p.dni?'DNI: '+p.dni:'', p.fnac?'Nac.: '+fmtF(p.fnac):'', p.peso?'Peso: '+p.peso+' kg':'', p.grupo?'Grupo: '+p.grupo:'', p.aler?'Alergias: '+p.aler:'', p.obra?'Obra/CAPS: '+p.obra:'', p.ropa||p.calz?'Talles: Ropa '+(p.ropa||'-')+' / Calzado '+(p.calz||'-'):''].filter(Boolean).join('\n');
   navigator.clipboard.writeText(txt).then(function(){ alert('✓ Datos copiados.'); });
@@ -1115,7 +1075,6 @@ function copiarResumenMedico() {
   navigator.clipboard.writeText(lines.join('\n')).then(function(){ alert('✓ Resumen médico copiado.'); });
 }
 
-// DRIVE SYNC + JSON
 function guardarConfigSync(subirYa) {
   SYNC.url = document.getElementById('syncUrl').value.trim();
   SYNC.pass = document.getElementById('syncPass').value;
@@ -1127,11 +1086,13 @@ function subirADrive() {
   if(!SYNC.url || !SYNC.pass) return;
   setPill('Subiendo…','');
   fetch(SYNC.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'guardar',pass:SYNC.pass,payload:JSON.stringify(DB)})})
-    .then(function(r){return r.json();})
-    .then(function(res){
-      if(res.exito){ setPill('Drive OK ✓','ok'); document.getElementById('syncMsg').textContent='✓ Guardado: '+res.actualizado; }
+    .then(function(r){ return r.text(); })
+    .then(function(txt){
+      var res = JSON.parse(txt);
+      if(res.exito){ setPill('Drive OK ✓','ok'); document.getElementById('syncMsg').textContent='✓ Guardado en pestaña Respaldo: '+res.actualizado; }
       else { setPill('Error','err'); document.getElementById('syncMsg').textContent='⚠️ '+res.error; }
-    }).catch(function(){ setPill('Sin red','err'); });
+    })
+    .catch(function(err){ setPill('Sin conexión','err'); document.getElementById('syncMsg').textContent='⚠️ No se pudo conectar ('+err.message+').'; });
 }
 function traerDeDrive() {
   SYNC.url = document.getElementById('syncUrl').value.trim();
@@ -1140,14 +1101,16 @@ function traerDeDrive() {
   guardarConfigSync(false);
   setPill('Bajando…','');
   fetch(SYNC.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'leer',pass:SYNC.pass})})
-    .then(function(r){return r.json();})
-    .then(function(res){
+    .then(function(r){ return r.text(); })
+    .then(function(txt){
+      var res = JSON.parse(txt);
       if(!res.exito){ setPill('Error','err'); document.getElementById('syncMsg').textContent='⚠️ '+res.error; return; }
-      if(!res.payload){ document.getElementById('syncMsg').textContent='La hoja está vacía.'; return; }
+      if(!res.payload){ document.getElementById('syncMsg').textContent='La pestaña Respaldo está vacía.'; return; }
       DB = JSON.parse(res.payload); asegurarEstructura(); guardar(false);
       refrescarTodo();
       setPill('Sincronizado ✓','ok'); document.getElementById('syncMsg').textContent='✓ Datos traídos ('+res.actualizado+').';
-    }).catch(function(){ setPill('Sin red','err'); });
+    })
+    .catch(function(err){ setPill('Sin conexión','err'); document.getElementById('syncMsg').textContent='⚠️ No se pudo leer ('+err.message+').'; });
 }
 function bajarJson(){
   var a=document.createElement('a');
@@ -1164,7 +1127,6 @@ function borrarTodoLocal(){
   localStorage.removeItem(STORE_KEY); location.reload();
 }
 
-// IMPRIMIR 3 FORMATOS A4 B&N
 function imprimir(modo) {
   var p = DB.perfil, html = '';
   if (modo === 'horarios') {
@@ -1229,6 +1191,12 @@ document.getElementById('syncUrl').value = SYNC.url || '';
 document.getElementById('syncPass').value = SYNC.pass || '';
 if (SYNC.url && SYNC.pass) setPill('Drive listo', 'ok');
 refrescarTodo();
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js').catch(function() {});
+  });
+}
 </script>
 </body>
 </html>
